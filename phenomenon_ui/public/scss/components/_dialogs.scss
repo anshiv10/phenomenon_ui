@@ -6,12 +6,21 @@
 // text-primary at 45%.
 // `.modal-*` are Bootstrap's, used by frappe.ui.Dialog. Low risk of renaming.
 
+// NOTE: no `overflow: hidden` on .modal-content, deliberately.
+//
+// It was here so the rounded corners would clip the header and footer
+// backgrounds. The cost was invisible until a Link field appeared inside a
+// dialog: its dropdown is positioned over the modal and extends past its edge,
+// so an ancestor clipping overflow cut the list off. The "Create a new ..."
+// row sits at the bottom of that list and was the first thing lost.
+//
+// The header and footer are rounded individually at the foot of this file
+// instead. Do not reintroduce the clip.
 #{$ph} .modal-content {
 	background-color: var(--ph-surface-raised);
 	border: none;
 	border-radius: var(--ph-radius-lg);
 	box-shadow: var(--ph-shadow-md);
-	overflow: hidden;
 }
 
 #{$ph} .modal-header {
@@ -75,4 +84,25 @@
 	border-radius: var(--ph-radius-lg);
 	box-shadow: var(--ph-shadow-md);
 	color: var(--ph-text-primary);
+}
+
+// A dropdown opened inside a dialog must paint ABOVE the dialog. Bootstrap's
+// modal sits at 1055 in Frappe's stack; 1056 clears it without going so high
+// that the dropdown escapes over a toast or the navbar.
+#{$ph} .modal .awesomplete > ul,
+#{$ph} .modal .dropdown-menu,
+#{$ph} .modal .datepicker {
+	z-index: 1056;
+}
+
+// Corners live on the header and footer now, not on an overflow clip. See the
+// note above .modal-content.
+#{$ph} .modal-content > .modal-header {
+	border-top-left-radius: var(--ph-radius-lg);
+	border-top-right-radius: var(--ph-radius-lg);
+}
+
+#{$ph} .modal-content > .modal-footer {
+	border-bottom-left-radius: var(--ph-radius-lg);
+	border-bottom-right-radius: var(--ph-radius-lg);
 }
