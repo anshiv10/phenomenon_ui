@@ -594,3 +594,81 @@
 	background-color: var(--ph-primary-soft);
 	color: var(--ph-text-primary);
 }
+
+
+// ===========================================================================
+// LABELS AND CONTROLS INSIDE THE CHROME SIDEBAR
+// ===========================================================================
+//
+// A field label is set to text-secondary in components/_forms.scss, and a
+// checkbox label takes its colour from Frappe's own --text-color. Both are
+// CONTENT values: dark ink meant for a light page. Inside this dark frame they
+// render dark on dark.
+//
+// The print view exposed it, being the only sidebar that puts checkboxes
+// beside Link fields: "Compact Item Print" and its siblings were invisible
+// while the Link values above them were fine.
+//
+// Inheriting a colour does not fix it, because those rules set `color`
+// explicitly and an explicit value beats an inherited one. Re-point the
+// variables they read instead, inside the frame only.
+#{$ph} .layout-side-section {
+	--text-color: var(--ph-text-on-chrome);
+	--text-muted: var(--ph-text-on-chrome-muted);
+	--text-light: var(--ph-text-on-chrome-muted);
+	--heading-color: var(--ph-text-on-chrome);
+	--ink-gray-9: var(--ph-text-on-chrome);
+	--ink-gray-8: var(--ph-text-on-chrome);
+	--ink-gray-7: var(--ph-text-on-chrome);
+	--ink-gray-6: var(--ph-text-on-chrome);
+	--ink-gray-5: var(--ph-text-on-chrome-muted);
+	--ink-gray-4: var(--ph-text-on-chrome-muted);
+}
+
+// The labels themselves, named explicitly because components/_forms.scss sets
+// .control-label by class and a variable alone will not outrank it.
+#{$ph} .layout-side-section .control-label,
+#{$ph} .layout-side-section .section-head,
+#{$ph} .layout-side-section .form-group > label,
+#{$ph} .layout-side-section .checkbox label,
+#{$ph} .layout-side-section .checkbox .label-area,
+#{$ph} .layout-side-section .label-area {
+	color: var(--ph-text-on-chrome);
+}
+
+#{$ph} .layout-side-section .help-box,
+#{$ph} .layout-side-section .field-description {
+	color: var(--ph-text-on-chrome-muted);
+}
+
+// An unticked checkbox draws its own edge. On a light page that edge is
+// border-strong; on the frame it needs the chrome's own muted value or the box
+// disappears and only the tick mark ever shows.
+#{$ph} .layout-side-section input[type="checkbox"]:not(:checked) {
+	border-color: var(--ph-text-on-chrome-muted);
+}
+
+// Global search puts a .layout-side-section INSIDE a modal, where the plane is
+// content, not chrome. Higher specificity than the rules above, deliberately,
+// so the exception wins wherever both apply.
+#{$ph} .modal .layout-side-section .control-label,
+#{$ph} .modal .layout-side-section .section-head,
+#{$ph} .modal .layout-side-section .form-group > label,
+#{$ph} .modal .layout-side-section .checkbox label,
+#{$ph} .modal .layout-side-section .checkbox .label-area,
+#{$ph} .modal .layout-side-section .label-area {
+	color: var(--ph-text-secondary);
+}
+
+#{$ph} .modal .layout-side-section {
+	--text-color: var(--ph-text-primary);
+	--text-muted: var(--ph-text-secondary);
+	--text-light: var(--ph-text-muted);
+	--heading-color: var(--ph-text-primary);
+	--ink-gray-9: var(--ph-text-primary);
+	--ink-gray-8: var(--ph-text-primary);
+	--ink-gray-7: var(--ph-text-secondary);
+	--ink-gray-6: var(--ph-text-secondary);
+	--ink-gray-5: var(--ph-text-muted);
+	--ink-gray-4: var(--ph-text-muted);
+}
