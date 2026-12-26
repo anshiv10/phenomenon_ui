@@ -1,0 +1,243 @@
+@import "../tokens/scope";
+
+// ---------------------------------------------------------------------------
+// Fit — the desk on a phone, a tablet and a narrow laptop.
+// ---------------------------------------------------------------------------
+//
+// Nothing here is colour. Every rule answers one of two questions: what
+// happens when a Frappe layout meets this theme's larger controls, and what
+// happens when a Frappe layout that assumes a wide screen meets a narrow one.
+// Each was found on a live desk, and each names the core rule it corrects so
+// it can be deleted the day upstream changes.
+//
+// Breakpoints are the ones the corrected rule uses: Bootstrap's 767.98px for
+// the page header and the list toolbar (their columns are Bootstrap grid
+// classes) and Frappe's own 991px for the side panel drawer.
+//
+// Selectors are kept short to stay inside the bundle's size budget. `.page-
+// head-content`, `.page-title`, `.page-actions` and `.title-area` occur only
+// in the page header (ui/page.html), so they are not prefixed with it; the
+// one exception is the title's `max-width`, which has to out-rank a core rule
+// by specificity rather than by load order. :is() takes the specificity of
+// its most specific argument, which here is never less than the selector it
+// replaces.
+//
+// Selectors read in Frappe v15 source (v15.131):
+//   ui/page.html              .page-head .page-head-content .page-title
+//                             .title-area .title-text .page-actions
+//                             .custom-actions .standard-actions
+//   scss/desk/page.scss       .title-text { max-width: 25vw }
+//                             .page-head-content { height: --page-head-height }
+//   scss/desk/sidebar.scss    .layout-side-section .overlay-sidebar
+//   scss/desk/list.scss       .page-form .standard-filter-section .form-group
+//                             .list-row .level-left / .level-right
+//   scss/desk/desktop.scss    .links-widget-box .link-item .link-content
+//   scss/desk/report.scss     .report-summary .summary-item .summary-label
+//   scss/desk/global.scss     .ellipsis
+//   scss/common/awesomeplete.scss  .awesomplete .visually-hidden
+//   views/reports/query_report.js  .chart-wrapper
+//   widgets/base_widget.js    .widget-title > .ellipsis
+//
+// VERIFY (Session 0): none of this file has been run on v16, whose page
+// header and list toolbar are built differently. A selector that no longer
+// exists there matches nothing, which is the safe failure.
+
+// ===========================================================================
+// 1. The side panel as a drawer (below 992px)
+// ===========================================================================
+// Below 992px Frappe turns the side panel into a slide-out drawer and paints
+// it `--fg-color`, the card colour. desk/_sidebar.scss colours everything
+// inside the panel for the chrome, so the drawer was chrome-coloured text on
+// a card: cream on cream. The drawer takes the chrome ground, as the panel
+// has on a laptop.
+@media (max-width: 991px) {
+	#{$ph} .layout-side-section .overlay-sidebar {
+		background-color: var(--ph-surface-chrome);
+		color: var(--ph-text-on-chrome);
+		border-inline-end: 1px solid var(--ph-chrome-edge);
+	}
+}
+
+// ===========================================================================
+// 2. Page header
+// ===========================================================================
+// Frappe fixes the header at one row high and caps every title at a quarter
+// of the screen width. On a phone that is about 90px: "Sales I...". On a
+// laptop a report with eight buttons pushed the first ones off the leading
+// edge, because a fixed-height row cannot wrap.
+
+// -- Every width -------------------------------------------------------------
+// A flex child cannot shrink below its content unless every box between the
+// row and the heading says it may. Without this the heading's own ellipsis
+// never triggers and a long title pushes the row wider than the screen.
+#{$ph}
+	:is(
+		.page-head-content > .page-title,
+		.title-area,
+		.title-area > div,
+		.title-area > div > .flex,
+		.title-area .title-text
+	) {
+	min-width: 0;
+}
+
+#{$ph} .page-head .title-area .title-text {
+	max-width: none;
+}
+
+#{$ph} .page-head-content > .page-actions {
+	width: auto;
+}
+
+// -- Tablets and up: the header may take a second row ------------------------
+@media (min-width: 768px) {
+	#{$ph} .page-head-content {
+		height: auto;
+		min-height: var(--page-head-height);
+		row-gap: 6px;
+	}
+
+	#{$ph} :is(.page-head-content > .page-title, .title-area) {
+		width: auto;
+		max-width: 100%;
+	}
+
+	#{$ph} .page-head-content > .page-title {
+		flex: 0 1 auto;
+	}
+
+	// Beside the title when the buttons fit, on their own row when not.
+	#{$ph} .page-head-content > .page-actions {
+		flex: 1 1 auto;
+		max-width: 100%;
+	}
+
+	#{$ph} .page-actions .custom-actions {
+		flex: 0 1 auto;
+		min-width: 0;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		row-gap: 6px;
+	}
+
+	#{$ph} .page-actions .standard-actions {
+		flex: 0 0 auto;
+		align-self: flex-end;
+	}
+}
+
+// -- Phones: the title takes the room the buttons leave ----------------------
+@media (max-width: 767.98px) {
+	#{$ph} .page-head-content > .page-title {
+		flex: 1 1 0;
+		max-width: none;
+	}
+
+	#{$ph} .page-head-content > .page-actions {
+		flex: 0 0 auto;
+		max-width: 62%;
+	}
+
+	// Report names are long. Two lines at Frappe's own phone title size, the
+	// one it already uses for form titles (desk/mobile.scss), instead of one
+	// line that ends after nine characters.
+	#{$ph} body[data-route^="query-report"] .page-head .title-area .title-text {
+		white-space: normal;
+		font-size: var(--text-lg);
+		line-height: var(--ph-leading-tight);
+	}
+}
+
+// ===========================================================================
+// 3. List view on a phone
+// ===========================================================================
+@media (max-width: 767.98px) {
+	// "20 of 1,000+" stays on one line.
+	#{$ph} :is(.list-row-head .level-right, .list-count) {
+		white-space: nowrap;
+	}
+
+	// The filter area takes a full row of its own. Left to share a row with the
+	// Filter and Sort buttons it shrank until every filter was about 60px wide.
+	#{$ph} .page-form > .standard-filter-section {
+		display: flex;
+		flex: 1 1 100%;
+		flex-wrap: wrap;
+		max-width: 100%;
+	}
+
+	// Two filters to a row. Frappe's 150px minimum is what forced one per row
+	// on a 360px screen.
+	#{$ph} .page-form > .standard-filter-section > .form-group {
+		flex: 0 0 50%;
+		min-width: 0;
+		max-width: 50%;
+	}
+
+	// A tick-box filter keeps its box and its label on one line.
+	#{$ph} .standard-filter-section > [data-fieldtype="Check"] .checkbox label {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		margin: 0;
+	}
+
+	#{$ph} .standard-filter-section > [data-fieldtype="Check"] .checkbox .input-area {
+		flex: 0 0 auto;
+	}
+
+	// A long status ("Follow-up Overdue") stays inside its row. Frappe gives the
+	// subject side a minimum of 80% of the row, which left the status 20% and
+	// let it run past the edge.
+	#{$ph} .frappe-list .list-row .level-left {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+	#{$ph} .frappe-list .list-row .level-right {
+		flex: 0 0 auto;
+		max-width: 50%;
+	}
+}
+
+// ===========================================================================
+// 4. Labels that are read, not scanned
+// ===========================================================================
+// A number card's title, a link card's links and a report summary card's
+// label take a second line instead of being cut. The first two carry Frappe's
+// `.ellipsis` helper and the third has the same three declarations written
+// out (desk/report.scss): right for a table cell, wrong for a label whose
+// whole job is to be read.
+//
+// Core's `overflow: hidden` on the summary label is declared !important and
+// is left alone: a label that wraps has nothing to clip.
+#{$ph}
+	:is(
+		.number-widget-box .widget-title .ellipsis,
+		.links-widget-box .link-item .link-content,
+		.report-summary .summary-item .summary-label
+	) {
+	white-space: normal;
+}
+
+// Chart text above a report. The chart library sets 10px as an SVG attribute,
+// which any stylesheet rule out-ranks; this is the theme's smallest text size.
+#{$ph} body[data-route^="query-report"] .chart-wrapper .frappe-chart text {
+	font-size: var(--ph-text-xs);
+}
+
+// ===========================================================================
+// 5. Sideways scroll on phones and tablets
+// ===========================================================================
+// Every Link field carries a line of status text for screen readers
+// (`.visually-hidden`, written by the suggestion library). Frappe positions it
+// absolutely without saying where, so it sits at its static position: after
+// the input, and for a field that reaches the screen edge, two pixels past
+// it. That was enough to let a whole form slide sideways under a thumb.
+//
+// Anchored to the leading edge of its field it is still clipped to nothing,
+// still in the accessibility tree and still read out; it just no longer
+// widens the page.
+#{$ph} .awesomplete > .visually-hidden {
+	inset-inline-start: 0;
+}

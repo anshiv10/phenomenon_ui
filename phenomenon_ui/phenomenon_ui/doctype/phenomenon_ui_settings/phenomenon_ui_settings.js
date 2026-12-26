@@ -142,7 +142,7 @@ function build_report() {
 
 	L.push("");
 	L.push("<html> ATTRIBUTES");
-	["data-ph", "data-ph-density", "data-ph-chrome", "data-theme"].forEach((a) => {
+	["data-ph", "data-ph-density", "data-ph-tuned", "data-ph-chrome", "data-theme"].forEach((a) => {
 		L.push("  " + a + " = " + html.getAttribute(a));
 	});
 
@@ -456,7 +456,12 @@ const PALETTE_SWATCHES = [
 	["Toolbar label", "--ph-button-tint-ink"],
 	["Accent hover", "--ph-primary-hover"],
 	["Selected wash", "--ph-primary-soft"],
-	["Button label", "--ph-primary-contrast"],
+	["Accent label", "--ph-primary-contrast"],
+	// The accent's two special jobs. Equal to the accent in a derived palette;
+	// a tuned palette may give either a colour of its own.
+	["Primary button", "--ph-action"],
+	["Primary button label", "--ph-action-contrast"],
+	["Accent on chrome", "--ph-chrome-accent"],
 	["Chrome", "--ph-surface-chrome"],
 	["Chrome hover", "--ph-surface-chrome-hover"],
 	["Chrome selected", "--ph-surface-chrome-selected"],
@@ -466,7 +471,8 @@ const PALETTE_SWATCHES = [
 ];
 
 const PALETTE_CHECKS = [
-	["Button label on accent", "--ph-primary-contrast", "--ph-primary", 4.5],
+	["Primary button label", "--ph-action-contrast", "--ph-action", 4.5],
+	["Label on accent (active page size, checkbox)", "--ph-primary-contrast", "--ph-primary", 4.5],
 	["Toolbar button label", "--ph-button-tint-ink", "--ph-button-tint", 4.5],
 	["Toolbar button label on hover", "--ph-button-tint-ink", "--ph-button-tint-hover", 4.5],
 	["Accent text on page", "--ph-primary", "--ph-surface-primary", 4.5],
@@ -504,6 +510,10 @@ function render_palette_preview(frm) {
 
 	const mode = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
 
+	// A tuned palette is not derived, and the person looking at this panel
+	// should not have to guess why the numbers ignore the derivation rules.
+	const tuned = document.documentElement.getAttribute("data-ph-tuned");
+
 	const swatches = PALETTE_SWATCHES.map(([label, token]) => {
 		const value = read_token(token) || "-";
 		return `<div style="display:flex;align-items:center;gap:8px;min-width:170px;margin:0 12px 6px 0">
@@ -537,6 +547,7 @@ function render_palette_preview(frm) {
 			${checks}
 			<div style="font-size:11px;opacity:.7;margin-top:8px">
 				${__("Measured in {0} mode, on the colours currently previewing. Switch the desk to the other mode to check both.", [mode])}
+				${tuned ? "<br>" + __("These three colours select a tuned palette: every colour above is set by hand for light and for dark, not derived. Change any one of the three and the desk returns to derived colours.") : ""}
 				${fails ? "<br><b>" + __("A FAIL means those two colours are too close to each other. Move one of them.") + "</b>" : ""}
 			</div>
 		</div>

@@ -183,8 +183,11 @@
 // -- Tabs --------------------------------------------------------------------
 // Active: text-lg/600 in primary with a 2px primary underline.
 // Inactive: text-secondary/500.
+// The tab bar is `position: sticky` in Frappe (desk/form.scss), so it needs a
+// ground of its own: with a transparent one, every field that scrolled under
+// it stayed visible through the tab labels. It takes the card it sits on.
 #{$ph} .form-tabs-list {
-	background-color: transparent;
+	background-color: var(--ph-surface-card);
 	border-bottom: 1px solid var(--ph-border-subtle);
 }
 

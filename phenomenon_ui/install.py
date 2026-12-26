@@ -7,6 +7,14 @@ appears in the dropdown the moment it is saved.
 Seeded on install and re-asserted on every migrate. Standard rows are kept in
 step with the app; anything a site creates is never touched, and a standard row
 that a site has deleted is not resurrected, because deleting it was a decision.
+A palette added in a later release reaches existing sites through a patch
+(patches.txt), which runs once, for the same reason.
+
+Nothing here chooses a palette for a site. A new install starts on the
+specification palette, and Settings is never written by this module.
+
+Every function here is wrapped so that it cannot raise. A theme that fails to
+seed is a cosmetic loss; a theme that fails an install or a migrate is an outage.
 """
 
 import frappe
@@ -22,10 +30,30 @@ STANDARD_PALETTES = (
 	("Graphite", "#4a5a6b", "#242a30", ""),
 	("Light Chrome", "#0b5f68", "#eef1f3", ""),
 	("Warm Paper", "#0b5f68", "#2b2119", "#fdf8ef"),
+	# A TUNED palette. These three colours do not go through derivation: they
+	# select a complete token set written by hand (tokens/_palette.scss, the
+	# "OLIVE" section), matched in public/js/phenomenon/palette.js by exactly
+	# these values. Change one here and it stops being the tuned set and
+	# becomes an ordinary derived palette, so change all three places or none.
+	("Olive", "#5b6b12", "#2b331a", "#fbf6ec"),
 )
 
 
 MANAGER_ROLE = "Phenomenon UI Manager"
+
+
+def _log(title: str):
+	"""Record a failure without becoming one.
+
+	Every function below promises not to raise, and each keeps the promise by
+	logging in its `except`. On a site broken badly enough, writing the Error
+	Log can itself fail, and then the handler is the thing that breaks the
+	install. A logger that can throw is not a safety net.
+	"""
+	try:
+		frappe.log_error(title=title)
+	except Exception:
+		pass
 
 
 def after_install():
@@ -72,7 +100,7 @@ def ensure_manager_role():
 
 		frappe.db.commit()
 	except Exception:
-		frappe.log_error(title="Phenomenon UI: role setup failed")
+		_log("Phenomenon UI: role setup failed")
 
 
 def sync_standard_palettes(create_missing: bool = False):
@@ -116,4 +144,39 @@ def sync_standard_palettes(create_missing: bool = False):
 
 		frappe.db.commit()
 	except Exception:
-		frappe.log_error(title="Phenomenon UI: palette seed failed")
+		_log("Phenomenon UI: palette seed failed")
+
+
+def add_standard_palette(name: str):
+	"""Create one standard palette on a site that predates it. Called from a patch.
+
+	sync_standard_palettes() deliberately does not create missing rows on
+	migrate, because a missing row may be one the site deleted. A patch runs
+	once per site, so it can add a palette that is new in this release without
+	ever resurrecting it afterwards.
+
+	A site that already uses the name for a palette of its own keeps its own.
+	"""
+	try:
+		if not frappe.db.exists("DocType", "Phenomenon UI Palette"):
+			return
+		if frappe.db.exists("Phenomenon UI Palette", name):
+			return
+
+		for palette_name, accent, chrome, canvas in STANDARD_PALETTES:
+			if palette_name != name:
+				continue
+			frappe.get_doc(
+				{
+					"doctype": "Phenomenon UI Palette",
+					"palette_name": palette_name,
+					"accent_color": accent,
+					"chrome_color": chrome,
+					"canvas_color": canvas,
+					"is_standard": 1,
+				}
+			).insert(ignore_permissions=True)
+
+		frappe.db.commit()
+	except Exception:
+		_log("Phenomenon UI: palette patch failed")

@@ -34,10 +34,33 @@
 }
 
 // -- Form grid ---------------------------------------------------------------
+// NOTE: no `overflow: hidden` on .form-grid, deliberately. Same lesson as
+// .modal-content in components/_dialogs.scss, learned a second time.
+//
+// It was here so the rounded corners would clip the heading row and the last
+// data row. A Link field inside a child table opens its suggestion list BELOW
+// the row it is in (`.awesomplete > [role="listbox"]` is `position: absolute`,
+// common/awesomeplete.scss), and on the last row that is outside the grid. The
+// clip cut it off; with a single row the whole list was invisible, so typing
+// an item into a new Sales Invoice appeared to do nothing.
+//
+// Frappe never clips the grid for exactly this reason: common/grid.scss rounds
+// .grid-heading-row and .grid-body instead. The corners are restated below at
+// this theme's radius. Do not reintroduce the clip.
 #{$ph} .form-grid {
 	border: 1px solid var(--ph-border-subtle);
 	border-radius: var(--ph-radius-md);
-	overflow: hidden;
+}
+
+// One pixel less than the wrapper, so the fill sits inside the 1px border
+// instead of poking a square corner through it.
+#{$ph} .form-grid > .grid-heading-row {
+	border-radius: calc(var(--ph-radius-md) - 1px) calc(var(--ph-radius-md) - 1px) 0 0;
+}
+
+#{$ph} .form-grid > .grid-body,
+#{$ph} .form-grid > .grid-body > .rows > .grid-row:last-child {
+	border-radius: 0 0 calc(var(--ph-radius-md) - 1px) calc(var(--ph-radius-md) - 1px);
 }
 
 #{$ph} .grid-heading-row {
@@ -63,11 +86,31 @@
 	border-bottom: none;
 }
 
+// The filter row under the column names (shown once a grid has more rows than
+// fit a page). common/grid.scss fixes the heading at 64px: 32px of names and
+// 32px of search boxes, each box an `input-xs` 24px tall inside 4px of padding.
+// components/_forms.scss gives every .form-control the density's control
+// height (26 to 38px, 44px under a coarse pointer), which is right for a field
+// and wrong here: the boxes ran past the heading and over the first data row.
+//
+// The boxes go back to Frappe's 24px at every density, and the heading may
+// grow rather than overlap if a box is ever taller than that.
+#{$ph} .grid-heading-row.with-filter {
+	height: auto;
+}
+
+#{$ph} .grid-heading-row .filter-row .search .form-control {
+	height: 24px;
+	min-height: 24px;
+	padding: 0 6px;
+	line-height: 22px;
+	font-size: var(--ph-text-md);
+}
+
 // Column rules.
-#{$ph} .grid-heading-row .grid-static-col,
-#{$ph} .grid-row .grid-static-col,
-#{$ph} .grid-heading-row .col,
-#{$ph} .grid-row .col {
+// :is() here is an exact rewrite of the list it replaces: the same elements at
+// the same specificity, in fewer bytes. See "Size budget" in docs/design-tokens.md.
+#{$ph} :is(.grid-heading-row, .grid-row) :is(.grid-static-col, .col) {
 	border-left: 1px solid var(--ph-border-subtle);
 }
 

@@ -45,7 +45,7 @@
    "fieldtype": "Link",
    "label": "Palette",
    "options": "Phenomenon UI Palette",
-   "description": "Picking a palette copies its two colours into the fields below, which stay editable. To make your own, type a name and choose Create a new Phenomenon UI Palette: it is saved and appears here from then on."
+   "description": "Picking a palette copies its colours into the fields below, which stay editable. To make your own, type a name and choose Create a new Phenomenon UI Palette: it is saved and appears here from then on. Olive is a tuned palette: its light and dark colours are set by hand rather than derived, and it applies only while all three colours below are exactly its own."
   },
   {
    "description": "Blank uses the specification accent. Any colour is safe: the theme derives the hover, the selected wash and the button label from it, and lifts it automatically in dark mode so it stays legible against a dark page.",
@@ -100,7 +100,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-09-18 00:00:00.000000",
+ "modified": "2026-12-26 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Phenomenon UI",
  "name": "Phenomenon UI Settings",

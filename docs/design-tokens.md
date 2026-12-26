@@ -136,6 +136,164 @@ These aliases carry that switch so component rules stay to one declaration:
 | `--ph-surface-disabled` | surface-base | surface-chrome |
 | `--ph-canvas-edge` | chrome-edge | border-subtle |
 
+## The accent's two special jobs
+
+Three token families that are the accent itself in every derived palette, and
+that a tuned palette may set independently. Declared once in the light block as
+`var()` references, so they follow the accent into dark mode and into a derived
+palette without a second copy.
+
+| Token | Default | Read by |
+|---|---|---|
+| `--ph-action`, `--ph-action-hover`, `--ph-action-contrast` | `--ph-primary` family | `.btn-primary`, which re-points `--ph-primary*` at them on itself (`components/_buttons.scss`) |
+| `--ph-chrome-accent`, `--ph-chrome-accent-hover`, `--ph-chrome-accent-contrast` | `--ph-primary` family | the navbar and side panel, which re-point `--ph-primary*` at them for everything inside the frame (`desk/_chrome-accent.scss`) |
+| `--ph-ink`, `--ph-ink-hover`, `--ph-ink-contrast` | `--ph-primary` family | panels that open from the frame (menus, search results, popovers), which take the page's accent back |
+
+The mechanism is a re-point, not a rewrite: the rules that draw a button, a
+selected rail or a focus frame still read `--ph-primary`, and never learn that
+the value can differ by place. That is what keeps the accent's uses to the four
+the specification allows while letting two of them carry their own colour.
+
+## Tuned palette: Olive (`html[data-ph='on'][data-ph-tuned='olive']`)
+
+A complete hand-set token set for one exact combination of accent `#5b6b12`,
+chrome `#2b331a` and canvas `#fbf6ec`. The engine sets `data-ph-tuned` when
+Settings holds exactly those three colours and writes no inline tokens, so
+these blocks apply; change one colour and the desk is derived again.
+
+Source of truth: the `$olive-*` variables in `tokens/_palette.scss`. Emitted by
+`ph-tuned-palette` in `tokens/_colors.scss`, inside `@media screen` so the print
+block still wins on paper. The dark block carries three attributes because the
+tuned light block ties with the specification dark block on specificity.
+
+```css
+/* light */
+--ph-primary:            #5B6B12;   /* olive: links, focus, checkboxes, tabs, selected rows */
+--ph-primary-hover:      #485609;
+--ph-primary-soft:       #ECEFD2;
+--ph-primary-contrast:   #FFFFFF;
+--ph-button-tint:        #ECEFD2;
+--ph-button-tint-hover:  #DFE4B9;
+--ph-button-tint-ink:    #4E5D0E;
+
+--ph-action:             #B3853A;   /* gold: the primary button fill */
+--ph-action-hover:       #A67B33;
+--ph-action-contrast:    #141710;
+--ph-chrome-accent:          #C79A52;   /* gold on the frame */
+--ph-chrome-accent-hover:    #D4AA66;
+--ph-chrome-accent-contrast: #141710;
+
+--ph-surface-base:       #E9DFCB;
+--ph-surface-primary:    #FBF6EC;   /* cream page */
+--ph-surface-secondary:  #F3ECDC;
+--ph-surface-raised:     #FFFDF8;
+--ph-surface-chrome:          #2B331A;
+--ph-surface-chrome-hover:    #363F22;
+--ph-surface-chrome-selected: #3C4520;
+--ph-chrome-edge:             #1A2010;
+
+--ph-text-primary:       #201C12;
+--ph-text-secondary:     #575040;
+--ph-text-muted:         #6B6452;
+--ph-text-inverse:       #FFFDF8;
+--ph-text-on-chrome:       #EFE9D8;
+--ph-text-on-chrome-muted: #BAB9A1;
+
+--ph-border-subtle:      #DFD5BF;
+--ph-border-strong:      #8E846F;
+--ph-canvas-edge:        var(--ph-border-subtle);   /* soft, not the dark chrome edge */
+
+--ph-success:  #17734A;  --ph-success-soft: #DCEFE4;   /* cool emerald, never an olive link */
+--ph-warning:  #9A4D08;  --ph-warning-soft: #FAE7D0;   /* burnt orange, never a gold button */
+--ph-danger:   #B3261E;  --ph-danger-soft:  #F9E2DD;
+--ph-info:     #1F5F9E;  --ph-info-soft:    #E0EAF4;   /* the only blue on the screen */
+
+--ph-selection:     #EAD9B2;
+--ph-selection-ink: #201C12;
+
+--ph-shadow-sm: 0 1px 2px rgba(43,35,12,.08), 0 0 0 1px rgba(43,35,12,.06);
+--ph-shadow-md: 0 6px 16px rgba(43,35,12,.12), 0 0 0 1px rgba(43,35,12,.07);
+--ph-shadow-lg: 0 18px 40px rgba(43,35,12,.20);
+
+/* dark */
+--ph-primary:            #C3D64A;   /* lime takes over from olive */
+--ph-primary-hover:      #D2E36A;
+--ph-primary-soft:       #2B3312;
+--ph-primary-contrast:   #141710;
+--ph-button-tint:        #2B3312;
+--ph-button-tint-hover:  #364016;
+--ph-button-tint-ink:    #C3D64A;
+
+--ph-action:             #C79A52;
+--ph-action-hover:       #D4AA66;
+
+--ph-surface-base:       #0F120A;   /* olive-black page */
+--ph-surface-primary:    #181C10;
+--ph-surface-secondary:  #212617;
+--ph-surface-raised:     #2A301D;
+--ph-surface-chrome:          #0A0C06;
+--ph-surface-chrome-hover:    #161A0E;
+--ph-surface-chrome-selected: #232A12;
+--ph-chrome-edge:             #000000;
+
+--ph-text-primary:       #EFEADB;
+--ph-text-secondary:     #B9B5A1;
+--ph-text-muted:         #9C9986;
+--ph-text-inverse:       #0F120A;
+--ph-text-on-chrome:       #E6E1D1;
+--ph-text-on-chrome-muted: #9A9884;
+
+--ph-border-subtle:      #2F3622;
+--ph-border-strong:      #6A7155;
+
+--ph-success:  #5DD39B;  --ph-success-soft: #13301F;
+--ph-warning:  #F0A35E;  --ph-warning-soft: #3A2410;
+--ph-danger:   #FF8A7E;  --ph-danger-soft:  #3D1A16;
+--ph-info:     #7DB9F0;  --ph-info-soft:    #13283A;
+
+--ph-selection:     #5C4A1F;
+--ph-selection-ink: #F3EEDF;
+
+--ph-shadow-sm: 0 0 0 1px #2F3622;
+--ph-shadow-md: 0 8px 24px rgba(0,0,0,.60), 0 0 0 1px #2F3622;
+--ph-shadow-lg: 0 20px 48px rgba(0,0,0,.75), 0 0 0 1px #2F3622;
+```
+
+Gold is fill only. It is never text on a light surface, where it measures
+2.7:1; that is why panels that open from the frame take `--ph-ink` back.
+
+`--ph-selection` and `--ph-selection-ink` exist only in a tuned set. A derived
+palette keeps the browser's own text selection.
+
+Two rules apply to any tuned palette and to no derived one, so that choosing a
+derived palette changes no colour it had before: `::selection`
+(`base/_shell.scss`), and navbar search results in body ink rather than link
+colour (`desk/_chrome-accent.scss`). Both are scoped by `[data-ph-tuned]` and
+name no palette.
+
+## Size budget
+
+`phenomenon_ui.bundle.css` is held to 60 KB (60,000 bytes). v0.8.0 is 59,940.
+
+The v0.8.0 additions cost about 7.4 KB against 6.2 KB of headroom. The
+difference was paid by rewriting ten existing selector lists with `:is()`,
+in files the release already touched, and by nothing else. Each rewrite is
+marked in place and is exact: `:is()` takes the specificity of its most
+specific argument, and every list that was rewritten had arguments of equal
+specificity, so each alternative matches the same elements at the same
+specificity as before. This was checked mechanically, by expanding every
+`:is()` in the new stylesheet back into plain selectors and comparing selector
+by selector against the old one: 430 of 449 selectors carry identical
+declarations, and the other 19 are the ones this release set out to change.
+
+There are 60 bytes left. The cheapest large saving still available, should a
+later release need room, is the scope selector itself: `html[data-ph='on']`
+appears in every rule, and the engine only ever sets the attribute to `on` or
+removes it, so `html[data-ph]` selects the same elements at the same
+specificity and is three bytes shorter, about 1.6 KB across the bundle. It was
+not done here because that selector is written into the first hard rule of
+`CLAUDE.md`, and changing it is the maintainer's decision.
+
 ## Light chrome (`data-ph-chrome='light'`) — the one offered deviation
 
 Re-points only the chrome family at surfaces the content already uses:

@@ -15,7 +15,7 @@
 //                   weight 500 — the signature, the focus contract
 //   group label     text-xs/600/+0.07em caps, on-chrome-muted
 //
-// The content plane gets a 2px canvas-edge rule on its leading edge.
+// The frame carries a 2px canvas-edge rule on the side that meets the content.
 //
 // VERIFY (Session 0): `.layout-side-section`, `.desk-sidebar`,
 // `.standard-sidebar-item`, `.standard-sidebar-item.selected`,
@@ -23,15 +23,28 @@
 // `.form-sidebar`, `.sidebar-menu`.
 
 // -- The frame ---------------------------------------------------------------
+// The 2px rule between chrome and field belongs to the FRAME, not to the
+// content. It used to be drawn on the leading edge of both
+// .layout-main-section-wrapper and .layout-main-section, which had two
+// faults: there were two of them, a few pixels apart, and they were still
+// there when the side panel was closed or the page had none, so a form showed
+// two dark vertical lines at its left with nothing beside them to separate.
+//
+// On the side panel the rule exists exactly when the frame does. The logical
+// property keeps it on the content side under a right-to-left language.
 #{$ph} .layout-side-section {
 	background-color: var(--ph-surface-chrome);
 	color: var(--ph-text-on-chrome);
+	border-inline-end: 2px solid var(--ph-canvas-edge);
 	--icon-stroke: var(--ph-text-on-chrome-muted);
 }
 
-#{$ph} .layout-main-section-wrapper,
-#{$ph} .layout-main-section {
-	border-left: 2px solid var(--ph-canvas-edge);
+// v16 can place the side panel after the content (ui/page.js adds `.right`
+// when a page's sidebar_position is "Right"). The rule moves to the side that
+// meets the content. v15 never adds the class, so this is inert there.
+#{$ph} .layout-side-section.right {
+	border-inline-end: none;
+	border-inline-start: 2px solid var(--ph-canvas-edge);
 }
 
 // -- Workspace items ---------------------------------------------------------
@@ -423,19 +436,16 @@
 
 // Hover inside such a menu is the same wash a selected row gets, so the
 // pointer always has an answer.
-#{$ph} .body-sidebar .dropdown-item,
-#{$ph} .sidebar-header .dropdown-item,
-#{$ph} .layout-side-section .dropdown-item {
+#{$ph} :is(.body-sidebar, .sidebar-header, .layout-side-section) .dropdown-item {
 	color: var(--ph-text-primary);
 	background-color: transparent;
 }
 
-#{$ph} .body-sidebar .dropdown-item:hover,
-#{$ph} .body-sidebar .dropdown-item:focus,
-#{$ph} .sidebar-header .dropdown-item:hover,
-#{$ph} .sidebar-header .dropdown-item:focus,
-#{$ph} .layout-side-section .dropdown-item:hover,
-#{$ph} .layout-side-section .dropdown-item:focus {
+// :is() here is an exact rewrite of the list it replaces: the same elements at
+// the same specificity, in fewer bytes. See "Size budget" in docs/design-tokens.md.
+#{$ph}
+	:is(.body-sidebar, .sidebar-header, .layout-side-section)
+	.dropdown-item:is(:hover, :focus) {
 	background-color: var(--ph-primary-soft);
 	color: var(--ph-text-primary);
 }
@@ -478,6 +488,7 @@
 	background-color: var(--ph-surface-raised);
 	color: var(--ph-text-primary);
 	border-left: none;
+	border-inline-end: none;
 }
 
 #{$ph} .modal .layout-side-section a,
@@ -564,10 +575,8 @@
 	background-color: var(--ph-primary-soft);
 }
 
-#{$ph} .dropdown-menu-item:hover a,
-#{$ph} .dropdown-menu-item:hover .menu-item-title,
-#{$ph} .dropdown-menu-item:focus-within a,
-#{$ph} .dropdown-menu-item:focus-within .menu-item-title {
+#{$ph} .dropdown-menu-item:is(:hover, :focus-within) a,
+#{$ph} .dropdown-menu-item:is(:hover, :focus-within) .menu-item-title {
 	color: var(--ph-text-primary);
 	text-decoration: none;
 }
