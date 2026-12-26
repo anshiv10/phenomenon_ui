@@ -1,0 +1,82 @@
+@import "../tokens/scope";
+
+// ---------------------------------------------------------------------------
+// The accent on the chrome.
+// ---------------------------------------------------------------------------
+//
+// Every rule that draws the accent inside the frame reads --ph-primary: the
+// selected item's rail, the focus frame on the search box and on the side
+// panel's controls, a link under the pointer, a ticked checkbox. Rather than
+// rewrite each of them, the frame re-points the three accent variables once,
+// the same way desk/_sidebar.scss re-points the text variables, and every
+// descendant repaints itself.
+//
+// For a derived palette --ph-chrome-accent IS the accent (tokens/_colors.scss),
+// so this file changes nothing. A tuned palette may give the chrome an accent
+// of its own; Olive uses gold there, because its olive accent is a text colour
+// chosen for a cream page and measures 2.2:1 on its deep-green frame.
+//
+// Selectors: `.navbar` and `.layout-side-section` are Frappe v15 and v16,
+// `.body-sidebar` is the v16 shell. All three are already painted as chrome
+// in desk/_navbar.scss and desk/_sidebar.scss.
+
+#{$ph} :is(.navbar, .layout-side-section, .body-sidebar) {
+	--ph-primary: var(--ph-chrome-accent);
+	--ph-primary-hover: var(--ph-chrome-accent-hover);
+	--ph-primary-contrast: var(--ph-chrome-accent-contrast);
+}
+
+// ---------------------------------------------------------------------------
+// Panels that open from the chrome take the page's accent back.
+// ---------------------------------------------------------------------------
+//
+// Search results, menus, the notification list and popovers are children of
+// the navbar or a sidebar in the DOM but are drawn as content panels. Left
+// alone they inherit the chrome accent, and a chrome accent is picked to be
+// read on a dark frame: on a light panel Olive's gold measures 2.5:1. That is
+// not hypothetical; it reached a live desk as gold search results.
+//
+// --ph-ink is the page's accent under a name the frame does not re-point.
+//
+// :is() keeps this to one rule instead of twenty-one selectors. Every
+// browser that can run the Frappe desk supports it.
+//
+// The last selector is the global search dialog, which v16 builds with a
+// `.layout-side-section` INSIDE a modal: a content surface that carries the
+// frame's class name. desk/_sidebar.scss hands its text variables back for
+// the same reason.
+#{$ph}
+	:is(.navbar, .layout-side-section, .body-sidebar)
+	:is(
+		.dropdown-menu,
+		.awesomplete > ul,
+		.notifications-list,
+		.popover,
+		.modal,
+		.frappe-menu,
+		.sidebar-header-menu
+	),
+#{$ph} .modal .layout-side-section {
+	--ph-primary: var(--ph-ink);
+	--ph-primary-hover: var(--ph-ink-hover);
+	--ph-primary-contrast: var(--ph-ink-contrast);
+}
+
+// ---------------------------------------------------------------------------
+// Navbar search results in a tuned palette are rows, not links.
+// ---------------------------------------------------------------------------
+//
+// Frappe wraps each awesomebar result in an anchor
+// (ui/toolbar/awesome_bar.js), so the shell rule that a link is a target
+// paints the whole result list in the accent. A tuned palette may ask for the
+// list in body ink instead; the row under the pointer keeps the selected wash
+// from components/_dialogs.scss.
+//
+// Scoped to tuned palettes, like ::selection in base/_shell.scss, so that a
+// derived palette's colours are exactly what they were. It names no palette:
+// any tuned set gets it.
+#{$ph}[data-ph-tuned] .navbar .awesomplete > ul a,
+#{$ph}[data-ph-tuned] .navbar .awesomplete > ul a:hover {
+	color: var(--ph-text-primary);
+	text-decoration: none;
+}

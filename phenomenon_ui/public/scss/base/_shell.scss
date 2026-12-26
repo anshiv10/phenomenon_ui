@@ -48,14 +48,16 @@
 // 500, so a column of figures reads as a block and the decimal points stack.
 // VERIFY (Session 0): the `[data-fieldtype]` attribute on `.frappe-control`
 // and `.text-right` on numeric list/grid cells.
-#{$ph} [data-fieldtype="Currency"] .form-control,
-#{$ph} [data-fieldtype="Float"] .form-control,
-#{$ph} [data-fieldtype="Int"] .form-control,
-#{$ph} [data-fieldtype="Percent"] .form-control,
-#{$ph} [data-fieldtype="Currency"] .like-disabled-input,
-#{$ph} [data-fieldtype="Float"] .like-disabled-input,
-#{$ph} [data-fieldtype="Int"] .like-disabled-input,
-#{$ph} [data-fieldtype="Percent"] .like-disabled-input,
+// :is() here is an exact rewrite of the list it replaces: the same elements at
+// the same specificity, in fewer bytes. See "Size budget" in docs/design-tokens.md.
+#{$ph}
+	:is(
+		[data-fieldtype="Currency"],
+		[data-fieldtype="Float"],
+		[data-fieldtype="Int"],
+		[data-fieldtype="Percent"]
+	)
+	:is(.form-control, .like-disabled-input),
 #{$ph} .list-row-col.text-right,
 #{$ph} .grid-static-col.text-right,
 #{$ph} .grid-row .col.text-right,
@@ -72,6 +74,17 @@
 #{$ph} :focus-visible {
 	outline: 2px solid var(--ph-primary);
 	outline-offset: 2px;
+}
+
+// -- Text selection ----------------------------------------------------------
+// Only a tuned palette sets a selection colour (tokens/_colors.scss), so only
+// a tuned palette gets this rule; every derived palette keeps the browser's
+// own selection, which is already tuned to the operating system. The tuned
+// palette mixin refuses to compile a set without these two tokens, because a
+// missing one would not fall back: it would hide the selection.
+#{$ph}[data-ph-tuned] ::selection {
+	background-color: var(--ph-selection);
+	color: var(--ph-selection-ink);
 }
 
 // -- Scrollbars --------------------------------------------------------------

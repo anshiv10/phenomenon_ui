@@ -9,9 +9,10 @@
  * Console API: window.phenomenon.apply(settings) / window.phenomenon.refresh()
  */
 
-import { derive, HEX_RE } from "./palette.js";
+import { derive, HEX_RE, tunedSet } from "./palette.js";
 
 const ROOT_FLAG = "data-ph";
+const TUNED_FLAG = "data-ph-tuned";
 const STYLE_ID = "phenomenon-custom-css";
 
 // Frappe owns the data-theme attribute. We only write it when a site has
@@ -111,6 +112,7 @@ function apply(raw) {
 		// Full rollback. Every Phenomenon rule is scoped under html[data-ph="on"],
 		// so removing this one attribute returns the desk to stock appearance.
 		html.removeAttribute(ROOT_FLAG);
+		html.removeAttribute(TUNED_FLAG);
 		html.removeAttribute("data-ph-density");
 		html.removeAttribute("data-ph-chrome");
 		// Attributes written by pre-0.3 builds, stripped so an upgrade leaves
@@ -181,6 +183,19 @@ function clearDerived() {
 function paintPalette(s) {
 	const html = document.documentElement;
 	LAST_SETTINGS = s;
+
+	// A tuned palette is a hand-set token block in the stylesheet, selected by
+	// this one attribute. Nothing is written inline for it, and that is the
+	// whole point: an inline value beats every selector, so a derived token
+	// left on <html> would silently override the set it is supposed to yield
+	// to. Clear first, then name the set.
+	const tuned = tunedSet(s.accent_color, s.chrome_color, s.canvas_color);
+	if (tuned) {
+		clearDerived();
+		html.setAttribute(TUNED_FLAG, tuned);
+		return;
+	}
+	html.removeAttribute(TUNED_FLAG);
 
 	if (!s.accent_color && !s.chrome_color && !s.canvas_color) {
 		clearDerived();

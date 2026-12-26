@@ -5,6 +5,12 @@ Reads tokens/_palette.scss and measures every foreground/background pair the
 theme actually renders — the pairs in section 04 of the Instrument Panel
 spec, plus the tinted-button pairs, light and dark — computed by WCAG 2.1 relative luminance.
 
+Every hand-set token set in the palette is audited: the specification set and
+each tuned palette (see SETS). A tuned palette bypasses derivation, which is
+the thing that makes "pick any colour" safe, so nothing but this script stands
+between a tuned set and an unreadable desk. Add a tuned palette to SETS in the
+same commit that adds it to _palette.scss.
+
     python3 scripts/contrast_audit.py
 
 Exits non-zero if any pair fails, so it can gate a release.
@@ -79,26 +85,50 @@ PAIRS = [
 	("active page size / accent", "primary-contrast", "primary", 4.5),
 ]
 
+# Pairs that only a tuned palette can get wrong. In a derived palette these
+# tokens are the accent itself and are already covered above.
+TUNED_PAIRS = [
+	("primary button label / fill", "action-contrast", "action", 4.5),
+	("primary button label / fill hover", "action-contrast", "action-hover", 4.5),
+	("accent on chrome (rail, focus) / chrome", "chrome-accent", "surface-chrome", 3.0),
+	("accent on chrome / chrome-selected", "chrome-accent", "surface-chrome-selected", 3.0),
+	("link under pointer on chrome / chrome", "chrome-accent-hover", "surface-chrome", 4.5),
+	("label on chrome accent", "chrome-accent-contrast", "chrome-accent", 4.5),
+	("text-primary / surface-raised", "text-primary", "surface-raised", 4.5),
+	("text-secondary / surface-raised", "text-secondary", "surface-raised", 4.5),
+	("text-muted / surface-secondary", "text-muted", "surface-secondary", 4.5),
+	("selected text / selection", "selection-ink", "selection", 4.5),
+]
+
 # The dark set uses the same token names with a -dark suffix.
 MODES = {"Light": "", "Dark": "-dark"}
+
+# Token sets in _palette.scss: display name -> (variable prefix, extra pairs).
+SETS = {
+	"Specification": ("", []),
+	"Olive (tuned)": ("olive-", TUNED_PAIRS),
+}
 
 
 def main() -> int:
 	p = load_palette()
 	failures = []
+	measured = 0
 
-	for mode, suffix in MODES.items():
-		print(f"\n=== {mode} ===")
-		for label, fg, bg, floor in PAIRS:
-			r = ratio(p[fg + suffix], p[bg + suffix])
-			ok = r >= floor
-			print(f"  {'PASS' if ok else 'FAIL'}  {r:5.2f}:1  (>= {floor})  {label}")
-			if not ok:
-				failures.append(f"{mode}: {label} = {r:.2f}:1, needs {floor}:1")
+	for set_name, (prefix, extra) in SETS.items():
+		for mode, suffix in MODES.items():
+			print(f"\n=== {set_name} · {mode} ===")
+			for label, fg, bg, floor in PAIRS + extra:
+				r = ratio(p[prefix + fg + suffix], p[prefix + bg + suffix])
+				ok = r >= floor
+				measured += 1
+				print(f"  {'PASS' if ok else 'FAIL'}  {r:5.2f}:1  (>= {floor})  {label}")
+				if not ok:
+					failures.append(f"{set_name}, {mode}: {label} = {r:.2f}:1, needs {floor}:1")
 
-		# Stated exclusion — informational only.
-		r = ratio(p["border-subtle" + suffix], p["surface-primary" + suffix])
-		print(f"  info  {r:5.2f}:1  (decorative, not gated)  border-subtle / surface-primary")
+			# Stated exclusion — informational only.
+			r = ratio(p[prefix + "border-subtle" + suffix], p[prefix + "surface-primary" + suffix])
+			print(f"  info  {r:5.2f}:1  (decorative, not gated)  border-subtle / surface-primary")
 
 	print()
 	if failures:
@@ -107,7 +137,7 @@ def main() -> int:
 			print(f"  {f}")
 		return 1
 
-	print(f"CONTRAST AUDIT PASSED — {len(PAIRS) * len(MODES)} pairs measured")
+	print(f"CONTRAST AUDIT PASSED — {measured} pairs measured across {len(SETS)} token sets")
 	return 0
 
 

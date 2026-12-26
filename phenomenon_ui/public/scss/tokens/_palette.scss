@@ -124,6 +124,127 @@ $shadow-md-dark: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 0 1px $border-subtle-dark;
 $shadow-lg-dark: 0 20px 48px rgba(0, 0, 0, 0.75), 0 0 0 1px $border-subtle-dark;
 
 // ===========================================================================
+// OLIVE — a tuned palette (see $ph-olive in tokens/_scope.scss)
+// ===========================================================================
+//
+// Applies when Settings holds exactly accent #5b6b12, chrome #2b331a and
+// canvas #fbf6ec, which is what the standard "Olive" palette record carries.
+//
+// Cream page, deep-green chrome. Olive is the one interactive ink (links,
+// focus, checkboxes, tabs, selected rows); lime replaces it on dark surfaces.
+// Gold is fill only: the primary action and the "you are here" marks on the
+// chrome. It is never text on a light surface, where it measures 2.7:1.
+// Status hues stay out of the brand hues on purpose: success is a cool
+// emerald so it never reads as an olive link, warning is burnt orange so it
+// never reads as a gold button, and info is the only blue on the screen.
+
+// -- Light -------------------------------------------------------------------
+$olive-primary: #5b6b12;
+$olive-primary-hover: #485609;
+$olive-primary-soft: #ecefd2;
+$olive-primary-contrast: #ffffff;
+
+$olive-button-tint: #ecefd2;
+$olive-button-tint-hover: #dfe4b9;
+$olive-button-tint-ink: #4e5d0e;
+
+$olive-action: #b3853a; // primary button fill
+$olive-action-hover: #a67b33;
+$olive-action-contrast: #141710; // label on the fill, 5.5:1
+$olive-chrome-accent: #c79a52; // selected rail, focus and links on the chrome
+$olive-chrome-accent-hover: #d4aa66;
+$olive-chrome-accent-contrast: #141710;
+
+$olive-surface-base: #e9dfcb;
+$olive-surface-primary: #fbf6ec;
+$olive-surface-secondary: #f3ecdc;
+$olive-surface-raised: #fffdf8;
+$olive-surface-chrome: #2b331a;
+$olive-surface-chrome-hover: #363f22;
+$olive-surface-chrome-selected: #3c4520;
+$olive-chrome-edge: #1a2010;
+
+$olive-text-primary: #201c12;
+$olive-text-secondary: #575040;
+$olive-text-muted: #6b6452;
+$olive-text-inverse: #fffdf8;
+$olive-text-on-chrome: #efe9d8;
+$olive-text-on-chrome-muted: #bab9a1;
+
+$olive-border-subtle: #dfd5bf;
+$olive-border-strong: #8e846f;
+
+$olive-success: #17734a;
+$olive-success-soft: #dcefe4;
+$olive-warning: #9a4d08;
+$olive-warning-soft: #fae7d0;
+$olive-danger: #b3261e;
+$olive-danger-soft: #f9e2dd;
+$olive-info: #1f5f9e;
+$olive-info-soft: #e0eaf4;
+
+$olive-selection: #ead9b2;
+$olive-selection-ink: #201c12;
+
+// Warm shadows rather than the specification blue-grey.
+$olive-shadow-sm: 0 1px 2px rgba(43, 35, 12, 0.08), 0 0 0 1px rgba(43, 35, 12, 0.06);
+$olive-shadow-md: 0 6px 16px rgba(43, 35, 12, 0.12), 0 0 0 1px rgba(43, 35, 12, 0.07);
+$olive-shadow-lg: 0 18px 40px rgba(43, 35, 12, 0.2);
+
+// -- Dark --------------------------------------------------------------------
+// Olive-black, each surface one step lighter than the one below it.
+$olive-primary-dark: #c3d64a;
+$olive-primary-hover-dark: #d2e36a;
+$olive-primary-soft-dark: #2b3312;
+$olive-primary-contrast-dark: #141710;
+
+$olive-button-tint-dark: #2b3312;
+$olive-button-tint-hover-dark: #364016;
+$olive-button-tint-ink-dark: #c3d64a;
+
+$olive-action-dark: #c79a52;
+$olive-action-hover-dark: #d4aa66;
+$olive-action-contrast-dark: #141710;
+$olive-chrome-accent-dark: #c79a52;
+$olive-chrome-accent-hover-dark: #d4aa66;
+$olive-chrome-accent-contrast-dark: #141710;
+
+$olive-surface-base-dark: #0f120a;
+$olive-surface-primary-dark: #181c10;
+$olive-surface-secondary-dark: #212617;
+$olive-surface-raised-dark: #2a301d;
+$olive-surface-chrome-dark: #0a0c06;
+$olive-surface-chrome-hover-dark: #161a0e;
+$olive-surface-chrome-selected-dark: #232a12;
+$olive-chrome-edge-dark: #000000;
+
+$olive-text-primary-dark: #efeadb;
+$olive-text-secondary-dark: #b9b5a1;
+$olive-text-muted-dark: #9c9986;
+$olive-text-inverse-dark: #0f120a;
+$olive-text-on-chrome-dark: #e6e1d1;
+$olive-text-on-chrome-muted-dark: #9a9884;
+
+$olive-border-subtle-dark: #2f3622;
+$olive-border-strong-dark: #6a7155;
+
+$olive-success-dark: #5dd39b;
+$olive-success-soft-dark: #13301f;
+$olive-warning-dark: #f0a35e;
+$olive-warning-soft-dark: #3a2410;
+$olive-danger-dark: #ff8a7e;
+$olive-danger-soft-dark: #3d1a16;
+$olive-info-dark: #7db9f0;
+$olive-info-soft-dark: #13283a;
+
+$olive-selection-dark: #5c4a1f;
+$olive-selection-ink-dark: #f3eedf;
+
+$olive-shadow-sm-dark: 0 0 0 1px $olive-border-subtle-dark;
+$olive-shadow-md-dark: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 0 1px $olive-border-subtle-dark;
+$olive-shadow-lg-dark: 0 20px 48px rgba(0, 0, 0, 0.75), 0 0 0 1px $olive-border-subtle-dark;
+
+// ===========================================================================
 // PRINT
 // ===========================================================================
 // Paper is not a screen: the grey that cuts glare on a monitor is wasted toner.

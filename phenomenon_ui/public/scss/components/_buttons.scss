@@ -23,16 +23,27 @@
 	box-shadow: none;
 }
 
+// The primary action may carry a fill of its own (--ph-action, see
+// tokens/_colors.scss). The three accent variables are re-pointed on the
+// button itself rather than the rules below being rewritten to read different
+// names: every state built on them (hover, active, the focus ring, an icon
+// inside the button) follows without knowing the fill can differ.
+//
+// For a derived palette --ph-action IS the accent, so this resolves to the
+// value the button already had.
 #{$ph} .btn-primary {
+	--ph-primary: var(--ph-action);
+	--ph-primary-hover: var(--ph-action-hover);
+	--ph-primary-contrast: var(--ph-action-contrast);
+
 	background-color: var(--ph-primary);
 	border: 1px solid var(--ph-primary);
 	color: var(--ph-primary-contrast);
 }
 
-#{$ph} .btn-primary:hover,
-#{$ph} .btn-primary:focus,
-#{$ph} .btn-primary:active,
-#{$ph} .btn-primary.active {
+// :is() here is an exact rewrite of the list it replaces: the same elements at
+// the same specificity, in fewer bytes. See "Size budget" in docs/design-tokens.md.
+#{$ph} .btn-primary:is(:hover, :focus, :active, .active) {
 	background-color: var(--ph-primary-hover);
 	border-color: var(--ph-primary-hover);
 	color: var(--ph-primary-contrast);
@@ -46,12 +57,7 @@
 	color: var(--ph-text-primary);
 }
 
-#{$ph} .btn-default:hover,
-#{$ph} .btn-secondary:hover,
-#{$ph} .btn-light:hover,
-#{$ph} .btn-default:focus,
-#{$ph} .btn-secondary:focus,
-#{$ph} .btn-light:focus {
+#{$ph} :is(.btn-default, .btn-secondary, .btn-light):is(:hover, :focus) {
 	background-color: var(--ph-surface-base);
 	border-color: transparent;
 	color: var(--ph-text-primary);
@@ -136,8 +142,10 @@
 
 // Hover changes ground AND label in the same rule, never one without the
 // other. That pairing is what stops a label fading under the pointer.
-#{$ph} .page-head .page-actions .btn-default:not(.btn-secondary):not(.btn-primary):hover,
-#{$ph} .page-head .page-actions .btn-default:not(.btn-secondary):not(.btn-primary):focus,
+#{$ph}
+	.page-head
+	.page-actions
+	.btn-default:not(.btn-secondary):not(.btn-primary):is(:hover, :focus),
 #{$ph} .page-head .page-actions .icon-btn:not(.btn-primary):hover,
 #{$ph} .filter-selector .btn:hover,
 #{$ph} .filter-x-button:hover,
@@ -170,9 +178,7 @@
 // disabled-button rule above would grey it out and make the chosen size look
 // switched off, so this rule names both states explicitly and outranks it.
 #{$ph} .list-paging-area .btn-paging.btn-info,
-#{$ph} .list-paging-area .btn-paging.btn-info:disabled,
-#{$ph} .list-paging-area .btn-paging.btn-info[disabled],
-#{$ph} .list-paging-area .btn-paging.btn-info:hover {
+#{$ph} .list-paging-area .btn-paging.btn-info:is(:disabled, [disabled], :hover) {
 	background-color: var(--ph-primary);
 	border-color: var(--ph-primary);
 	color: var(--ph-primary-contrast);

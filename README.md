@@ -14,11 +14,21 @@ Phenomenon UI implements the **Instrument Panel** design system (Direction B, to
 - **Density** (compact / comfortable / spacious) changes three tokens and nothing else. Type never shrinks: 13px is the floor.
 - **Tokens:** [`docs/design-tokens.md`](docs/design-tokens.md).
 - **No webfonts, no CDN, no telemetry.** Zero outbound requests — air-gapped installs are a normal ERPNext deployment.
-- **WCAG AA throughout**, measured rather than asserted — `python3 scripts/contrast_audit.py` measures the 34 specification pairs in light and dark and fails the build if any drops below the floor.
+- **WCAG AA throughout**, measured rather than asserted — `python3 scripts/contrast_audit.py` measures every pair the theme renders, in light and dark, for the specification palette and for each tuned palette (100 pairs), and fails the build if any drops below the floor.
 
 ---
 
-## Status: v0.7.1 — tinted toolbar buttons, canvas colour, role-gated themes
+## Status: v0.8.0 — layout repairs at source, the desk fits a phone
+
+v0.8.0 is a layout release. It applies to every palette and needs no setting:
+
+- **Four layout defects are fixed where they were made.** A Link field's suggestion list is no longer cut off inside a child table; the form tab bar is opaque again, so fields no longer show through it while scrolling; the two dark lines at the left of a page with no side panel are gone; the filter boxes under a child table's headings no longer overlap the first row.
+- **The desk fits narrow screens.** Page titles are shown in full instead of being cut at a quarter of the screen, a crowded page header wraps instead of pushing buttons off the edge, list filters sit two to a row on a phone, the side-panel drawer is readable, long card and report-summary labels wrap, and forms no longer slide sideways.
+- **Nothing here needs Custom CSS.** A site that was carrying its own copies of these fixes in that field can remove them after upgrading.
+
+It also adds one palette, **Olive**, the first *tuned* palette (see [Tuned palettes](#tuned-palettes)). It is one more entry in the list and changes no site unless someone picks it: a new install still starts on the specification palette, and an upgrade never touches Settings.
+
+Earlier: v0.7 added tinted toolbar buttons, the canvas colour and role-gated themes.
 
 v0.3.0 rebuilt the token layer and every component rule to the Instrument Panel specification. v0.3.1 adds the v16 mapping layer and shell rules, written against Frappe `version-16` source rather than guessed. The 34 spec contrast pairs pass in both modes.
 
@@ -36,7 +46,7 @@ cd ~/frappe-bench && bash apps/phenomenon_ui/scripts/session0.sh > session0-repo
 Then correct anything the reports contradict. Unverified rules are marked in place:
 
 ```bash
-grep -rn "VERIFY (Session 0)" phenomenon_ui/public/scss/     # 17 markers across 14 files
+grep -rn "VERIFY (Session 0)" phenomenon_ui/public/scss/     # 27 markers across 16 files
 ```
 
 An unmatched selector degrades to "not themed", never to "broken", so an unverified install is safe to run and look at. It is just not finished.
@@ -98,7 +108,7 @@ Frappe Cloud builds assets during deploy, so no manual `bench build` is needed.
 |-------|--------|
 | Enable Phenomenon UI | Master switch. Off = stock Frappe, no residue. |
 | Appearance | Follow User Preference (recommended), Always Light, Always Dark. |
-| Palette | Link to a **Phenomenon UI Palette** record. Picking one copies its two colours into the fields below, which stay editable. Type a new name to create your own; it appears in the list from then on. |
+| Palette | Link to a **Phenomenon UI Palette** record. Picking one copies its colours into the fields below, which stay editable. Type a new name to create your own; it appears in the list from then on. |
 | Accent Colour | The accent. Blank uses the spec value. |
 | Chrome Colour | The navbar and sidebar ground. Blank uses the spec value. |
 | Canvas Colour | The content plane between the sidebars. Blank keeps the spec canvas. |
@@ -134,7 +144,7 @@ An accent is not one colour. It is a resting value, a hover value, a soft wash b
 
 Canvas Colour is light mode only. Dark mode already has a designed plane and one colour cannot serve both.
 
-Palettes are records, not a hard-coded list. Eight standard ones are seeded on install and re-asserted on migrate (`phenomenon_ui/install.py`); anything a site creates is never touched, and a standard one a site deletes is not resurrected. Choosing a palette copies its colours into Settings rather than referencing it, so editing a palette later does not silently re-theme a site that once chose it.
+Palettes are records, not a hard-coded list. Ten standard ones are seeded on install and re-asserted on migrate (`phenomenon_ui/install.py`); anything a site creates is never touched, and a standard one a site deletes is not resurrected. A palette added in a later release reaches existing sites through a patch, which runs once. Choosing a palette copies its colours into Settings rather than referencing it, so editing a palette later does not silently re-theme a site that once chose it.
 
 `public/js/phenomenon/palette.js` does the derivation and `theme_engine.js` writes the result inline on `<html>`, above the stylesheet. Inline, because the values have to change with the mode without a round trip: a brand colour chosen against white is usually too dark to read on a dark desk, so the accent is lifted per mode until it clears 4.5:1 against that mode's page. Hue is kept; only lightness moves, and only as far as the floor requires.
 
@@ -148,6 +158,36 @@ Every derived text colour is pushed away from its background until it clears the
 **Tinted toolbar buttons.** The page-head secondary buttons and the list's filter, sort and page-size controls carry the accent as a pale wash with accent-hued text; the main action stays the only solid button in the toolbar, and the active page size is solid because it is a selected state. They use three dedicated tokens (`--ph-button-tint`, `-hover`, `-ink`) rather than the selected-row wash, because accent text on that wash fails readability for most mid-tone accents: 1,055 of 1,600 combinations when first measured. The ground is settled away from its ink before the label is fitted, and hover may never move toward the ink.
 
 5,120 combinations of accent, chrome, canvas and mode pass the audit, including pure black canvases, mid-grey canvases and white on white. That is what makes "pick any colour" a safe promise rather than a marketing one.
+
+### Tuned palettes
+
+Derivation is the right default because it cannot produce an unreadable desk. What it cannot do is make the decisions a designer makes on purpose: a dark canvas that is not the specification slate, status colours kept clear of the accent's hue, a primary action in a second colour.
+
+A **tuned palette** is a complete token set written by hand, light and dark, for one exact combination of accent, chrome and canvas. **Olive** is the first:
+
+| | Light | Dark |
+|---|---|---|
+| Page / card | cream `#fbf6ec` / warm white `#fffdf8` | olive-black `#0f120a` / `#181c10` |
+| Frame | deep green `#2b331a` | `#0a0c06` |
+| Accent (links, focus, selection) | olive `#5b6b12` | lime `#c3d64a` |
+| Primary action | gold `#b3853a`, dark label | gold `#c79a52`, dark label |
+| Accent on the frame | gold `#c79a52` | gold `#c79a52` |
+
+How it is selected: the **three colours are the key**, not the palette's name. When Settings (or a user's assigned palette, or the live preview) holds exactly `#5b6b12`, `#2b331a` and `#fbf6ec`, the engine sets `data-ph-tuned="olive"` on `<html>` and writes no inline colours, and the stylesheet's hand-set block applies. Edit any one of the three and the desk is an ordinary derived palette again, which is the promise the form already makes: once a colour is edited, the palette name above it is no longer true.
+
+That means a site's own palette record with the same three colours, whatever it is called, is the tuned palette too. Nothing has to be renamed.
+
+Three token families exist for the decisions derivation never needed to make. In every derived palette they are the accent itself, so nothing changes there:
+
+| Token | What it paints | Derived palette | Olive |
+|---|---|---|---|
+| `--ph-action`, `-hover`, `-contrast` | the solid primary button | the accent | gold |
+| `--ph-chrome-accent`, `-hover`, `-contrast` | the accent inside the navbar and side panel: selected rail, focus frame, links | the accent | gold |
+| `--ph-ink`, `-hover`, `-contrast` | the page's accent under a name the frame does not re-point, so a menu that opens from the frame gets it back | the accent | olive / lime |
+
+A tuned palette also sets the text-selection colour and shows navbar search results in body ink rather than link colour. Neither applies to a derived palette, whose colours are exactly what they were before this release.
+
+To add another tuned palette: add its colours to `tokens/_palette.scss`, its two maps and one `@include` to `tokens/_colors.scss`, its scope to `tokens/_scope.scss`, its key to `TUNED` in `public/js/phenomenon/palette.js`, a row to `STANDARD_PALETTES` in `install.py`, and its prefix to `SETS` in `scripts/contrast_audit.py`. The audit is the only thing standing between a tuned set and an unreadable desk, so it is not optional.
 
 Saving clears the cache. Users pick it up on their next reload.
 
@@ -221,21 +261,23 @@ Uninstalling deletes the **Phenomenon UI Settings** Single. Export it first if t
 phenomenon_ui/
 ├── hooks.py                    app_include_css/js, web_include_css, extend_bootinfo
 ├── boot.py                     settings -> frappe.boot, wrapped in try/except
+├── install.py                  the standard palettes, as records
+├── patches/                    adds a new standard palette to sites that predate it
 ├── public/js/
 │   ├── phenomenon_ui.bundle.js
-│   └── phenomenon/theme_engine.js
+│   └── phenomenon/theme_engine.js, palette.js
 ├── public/scss/
 │   ├── phenomenon_ui.bundle.scss     desk entry point
 │   ├── phenomenon_web.bundle.scss    website entry point (inert by design — see file header)
-│   ├── tokens/     palette (every literal), colors (light, dark, light-chrome), geometry, typography, web
+│   ├── tokens/     palette (every literal), colors (light, dark, tuned palettes), geometry, typography, web
 │   ├── base/       mapping (the important one), shell
 │   ├── components/ buttons, forms, cards, dialogs, tables, indicators, motion
-│   ├── desk/       navbar, sidebar, list-view, form-view
+│   ├── desk/       navbar, sidebar, chrome-accent, list-view, form-view, responsive
 │   └── themes/     dark rules, accessibility, print
 └── phenomenon_ui/doctype/phenomenon_ui_settings/
 ```
 
-Configuration flows one way: **Settings → `boot.py` → `frappe.boot` → `theme_engine.js` → `data-*` attributes on `<html>` → SCSS.** The engine writes attributes and one inline custom property. It never touches a Frappe component.
+Configuration flows one way: **Settings → `boot.py` → `frappe.boot` → `theme_engine.js` → `data-*` attributes on `<html>` → SCSS.** The engine writes attributes (`data-ph`, `data-ph-density`, `data-ph-tuned`) and, for a derived palette, the derived colours as inline custom properties. It never touches a Frappe component.
 
 `base/_mapping.scss` is where to look first when something appears unthemed. Frappe paints its desk from CSS custom properties; re-pointing those at `--ph-*` tokens themes every page at once, including pages that ship in a future release. Component rules only cover what a variable could not.
 

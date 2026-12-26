@@ -490,3 +490,37 @@ export function audit(accent, chrome, canvas, isDark) {
 // The standard palettes are NOT here. They live as Phenomenon UI Palette
 // records, seeded by phenomenon_ui/install.py, so a site can add its own
 // without editing the app and there is only one copy of the list.
+
+// --- tuned palettes ---------------------------------------------------------
+//
+// A tuned palette is a complete token set written by hand in
+// public/scss/tokens/_palette.scss for ONE exact combination of accent, chrome
+// and canvas. It exists for the decisions derivation cannot make: a dark
+// canvas of its own, status colours kept clear of the brand hues, a second
+// accent for the primary action.
+//
+// The three colours are the key, not a palette name. Settings stores colours,
+// not a reference to a palette (choosing a palette copies them in), a user
+// assignment resolves to colours at boot, and the live preview only has
+// colours to go on. Keying on them means all three paths agree without any of
+// them knowing a tuned set exists, and it keeps the promise the Settings form
+// already makes: edit one colour and the palette name above it is no longer
+// true, so the desk goes back to derivation.
+//
+// The value is the name the engine writes to data-ph-tuned. It must match a
+// scope in public/scss/tokens/_scope.scss.
+const TUNED = {
+	"#5b6b12|#2b331a|#fbf6ec": "olive",
+};
+
+function canonical(hex) {
+	const c = toRgb(hex);
+	return c ? toHex(c) : "";
+}
+
+/**
+ * @returns {string} the tuned set these three colours select, or "" for none
+ */
+export function tunedSet(accent, chrome, canvas) {
+	return TUNED[[accent, chrome, canvas].map(canonical).join("|")] || "";
+}

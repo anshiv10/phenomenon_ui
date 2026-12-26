@@ -15,9 +15,9 @@
 	transition: border-color var(--ph-transition);
 }
 
-#{$ph} .widget:hover,
-#{$ph} .card:hover,
-#{$ph} .frappe-card:hover {
+// :is() here is an exact rewrite of the list it replaces: the same elements at
+// the same specificity, in fewer bytes. See "Size budget" in docs/design-tokens.md.
+#{$ph} :is(.widget, .card, .frappe-card):hover {
 	border-color: var(--ph-border-strong);
 	box-shadow: none;
 	transform: none;
@@ -43,6 +43,14 @@
 #{$ph} .number-card .number {
 	font-variant-numeric: tabular-nums lining-nums;
 	font-weight: var(--ph-weight-semibold);
+}
+
+// A number card's title is a sentence about one figure ("Orders awaiting
+// dispatch"), not a group label, so it is set as written. Frappe upper-cases
+// it at its smallest size (desk/desktop.scss), which is the hardest way to
+// read a five-word title.
+#{$ph} .number-widget-box .widget-head .widget-title {
+	text-transform: none;
 }
 
 // Workspace section headers ("Your Shortcuts", "Reports & Masters") reuse the

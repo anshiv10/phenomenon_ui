@@ -31,6 +31,30 @@
 	--ph-button-tint-hover: #{$button-tint-hover};
 	--ph-button-tint-ink: #{$button-tint-ink};
 
+	// -- The accent's two special jobs -------------------------------------
+	// The solid primary action, and the accent as it appears on the chrome
+	// (selected rail, focus frame, links). Both are the accent itself unless
+	// a tuned palette gives them a colour of their own, so for every derived
+	// palette these six lines change nothing.
+	//
+	// --ph-ink is the accent under a second name. The chrome containers
+	// re-point --ph-primary at the chrome accent for everything inside them
+	// (desk/_chrome-accent.scss); a panel that opens from the chrome is a
+	// content surface and needs the page's accent back, and by then
+	// --ph-primary no longer holds it.
+	//
+	// Declared once, here. They are var() references, so they follow the
+	// accent into dark mode and into a derived palette without a second copy.
+	--ph-action: var(--ph-primary);
+	--ph-action-hover: var(--ph-primary-hover);
+	--ph-action-contrast: var(--ph-primary-contrast);
+	--ph-chrome-accent: var(--ph-primary);
+	--ph-chrome-accent-hover: var(--ph-primary-hover);
+	--ph-chrome-accent-contrast: var(--ph-primary-contrast);
+	--ph-ink: var(--ph-primary);
+	--ph-ink-hover: var(--ph-primary-hover);
+	--ph-ink-contrast: var(--ph-primary-contrast);
+
 	// -- Surfaces ----------------------------------------------------------
 	--ph-surface-base: #{$surface-base};
 	--ph-surface-primary: #{$surface-primary};
@@ -138,3 +162,158 @@
 // tokens/_scope.scss: it lost to the inline custom properties the palette
 // engine writes, so it was dead code pretending to be a feature. A light frame
 // is now a light Chrome Colour, and the Light Chrome palette ships one.
+
+// ---------------------------------------------------------------------------
+// Tuned palettes
+// ---------------------------------------------------------------------------
+// A complete, hand-set token set for one exact combination of accent, chrome
+// and canvas. See $ph-olive in tokens/_scope.scss for when it applies and why
+// the selectors look the way they do.
+//
+// Each set is two maps with identical keys, light and dark, and the key check
+// below is not a formality. The light block applies to a dark desk as well:
+// it ties with the specification dark block on specificity and comes later,
+// so it wins. A token the dark map forgot would therefore show its LIGHT
+// value on a dark desk, silently. Listing every token in both maps is what
+// rules that out.
+//
+// For the same reason the dark block only emits the values that differ from
+// light: a value the two modes share is already in force.
+//
+// Screen only. Print has its own token block (themes/_print.scss) at a lower
+// specificity than these selectors, and paper must win there.
+
+@mixin ph-tuned-palette($scope, $scope-dark, $light, $dark) {
+	@if map-keys($light) != map-keys($dark) {
+		@error "Tuned palette: the light and dark maps must list the same tokens in the same order.";
+	}
+
+	// base/_shell.scss paints ::selection from these for any tuned set.
+	@if not map-has-key($light, "selection") or not map-has-key($light, "selection-ink") {
+		@error "Tuned palette: selection and selection-ink are required.";
+	}
+
+	@media screen {
+		#{$scope} {
+			@each $name, $value in $light {
+				--ph-#{$name}: #{$value};
+			}
+		}
+
+		#{$scope-dark} {
+			@each $name, $value in $dark {
+				@if $value != map-get($light, $name) {
+					--ph-#{$name}: #{$value};
+				}
+			}
+		}
+	}
+
+	// themes/_accessibility.scss raises two tokens for users who ask for more
+	// contrast, on the plain scope. These selectors out-rank that block, so
+	// the same two steps are restated here at matching specificity.
+	@media screen and (prefers-contrast: more) {
+		#{$scope},
+		#{$scope-dark} {
+			--ph-border-subtle: var(--ph-border-strong);
+			--ph-text-muted: var(--ph-text-secondary);
+		}
+	}
+}
+
+// -- Olive -------------------------------------------------------------------
+$olive-light: (
+	"primary": $olive-primary,
+	"primary-hover": $olive-primary-hover,
+	"primary-soft": $olive-primary-soft,
+	"primary-contrast": $olive-primary-contrast,
+	"button-tint": $olive-button-tint,
+	"button-tint-hover": $olive-button-tint-hover,
+	"button-tint-ink": $olive-button-tint-ink,
+	"action": $olive-action,
+	"action-hover": $olive-action-hover,
+	"action-contrast": $olive-action-contrast,
+	"chrome-accent": $olive-chrome-accent,
+	"chrome-accent-hover": $olive-chrome-accent-hover,
+	"chrome-accent-contrast": $olive-chrome-accent-contrast,
+	"surface-base": $olive-surface-base,
+	"surface-primary": $olive-surface-primary,
+	"surface-secondary": $olive-surface-secondary,
+	"surface-raised": $olive-surface-raised,
+	"surface-chrome": $olive-surface-chrome,
+	"surface-chrome-hover": $olive-surface-chrome-hover,
+	"surface-chrome-selected": $olive-surface-chrome-selected,
+	"chrome-edge": $olive-chrome-edge,
+	"text-primary": $olive-text-primary,
+	"text-secondary": $olive-text-secondary,
+	"text-muted": $olive-text-muted,
+	"text-inverse": $olive-text-inverse,
+	"text-on-chrome": $olive-text-on-chrome,
+	"text-on-chrome-muted": $olive-text-on-chrome-muted,
+	"border-subtle": $olive-border-subtle,
+	"border-strong": $olive-border-strong,
+	// The frame meets the page with the soft divider, not the dark chrome
+	// edge: deep green against cream is already the strongest edge on screen.
+	"canvas-edge": var(--ph-border-subtle),
+	"success": $olive-success,
+	"success-soft": $olive-success-soft,
+	"warning": $olive-warning,
+	"warning-soft": $olive-warning-soft,
+	"danger": $olive-danger,
+	"danger-soft": $olive-danger-soft,
+	"info": $olive-info,
+	"info-soft": $olive-info-soft,
+	"selection": $olive-selection,
+	"selection-ink": $olive-selection-ink,
+	"shadow-sm": $olive-shadow-sm,
+	"shadow-md": $olive-shadow-md,
+	"shadow-lg": $olive-shadow-lg,
+);
+
+$olive-dark: (
+	"primary": $olive-primary-dark,
+	"primary-hover": $olive-primary-hover-dark,
+	"primary-soft": $olive-primary-soft-dark,
+	"primary-contrast": $olive-primary-contrast-dark,
+	"button-tint": $olive-button-tint-dark,
+	"button-tint-hover": $olive-button-tint-hover-dark,
+	"button-tint-ink": $olive-button-tint-ink-dark,
+	"action": $olive-action-dark,
+	"action-hover": $olive-action-hover-dark,
+	"action-contrast": $olive-action-contrast-dark,
+	"chrome-accent": $olive-chrome-accent-dark,
+	"chrome-accent-hover": $olive-chrome-accent-hover-dark,
+	"chrome-accent-contrast": $olive-chrome-accent-contrast-dark,
+	"surface-base": $olive-surface-base-dark,
+	"surface-primary": $olive-surface-primary-dark,
+	"surface-secondary": $olive-surface-secondary-dark,
+	"surface-raised": $olive-surface-raised-dark,
+	"surface-chrome": $olive-surface-chrome-dark,
+	"surface-chrome-hover": $olive-surface-chrome-hover-dark,
+	"surface-chrome-selected": $olive-surface-chrome-selected-dark,
+	"chrome-edge": $olive-chrome-edge-dark,
+	"text-primary": $olive-text-primary-dark,
+	"text-secondary": $olive-text-secondary-dark,
+	"text-muted": $olive-text-muted-dark,
+	"text-inverse": $olive-text-inverse-dark,
+	"text-on-chrome": $olive-text-on-chrome-dark,
+	"text-on-chrome-muted": $olive-text-on-chrome-muted-dark,
+	"border-subtle": $olive-border-subtle-dark,
+	"border-strong": $olive-border-strong-dark,
+	"canvas-edge": var(--ph-border-subtle),
+	"success": $olive-success-dark,
+	"success-soft": $olive-success-soft-dark,
+	"warning": $olive-warning-dark,
+	"warning-soft": $olive-warning-soft-dark,
+	"danger": $olive-danger-dark,
+	"danger-soft": $olive-danger-soft-dark,
+	"info": $olive-info-dark,
+	"info-soft": $olive-info-soft-dark,
+	"selection": $olive-selection-dark,
+	"selection-ink": $olive-selection-ink-dark,
+	"shadow-sm": $olive-shadow-sm-dark,
+	"shadow-md": $olive-shadow-md-dark,
+	"shadow-lg": $olive-shadow-lg-dark,
+);
+
+@include ph-tuned-palette($ph-olive, $ph-olive-dark, $olive-light, $olive-dark);

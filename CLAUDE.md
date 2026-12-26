@@ -59,9 +59,12 @@ base/_mapping.scss     Frappe var -> --ph-* token. The important one.
 base/_shell.scss       page-level rules.
 components/            generic UI: buttons, forms, cards, dialogs, tables,
                        indicators, motion.
-desk/                  desk surfaces: navbar, sidebar, list, form.
+desk/                  desk surfaces: navbar, sidebar, list, form; the accent
+                       on the chrome; fit on narrow screens (layout only).
 themes/                dark *rules*, accessibility, print. Imported last.
 ```
+
+Outside the bundle: `install.py` seeds the standard palettes as records (and never writes Settings; nothing in it may raise), and `patches/` adds a palette that is new in a release to sites that predate it.
 
 Two consequences of this layout worth stating outright:
 
@@ -70,7 +73,9 @@ Two consequences of this layout worth stating outright:
 - **A variant is a token swap, never a rule swap.** Light chrome re-declares the chrome family of `--ph-*` in `tokens/_colors.scss` and reaches every surface through the mapping layer. If adding a variant ever requires editing a file in `components/` or `desk/`, the token layer has failed and that is the bug to fix.
 - **Radius, elevation and the accent's four uses are fixed by the spec** (`docs/design-tokens.md`, and the Instrument Panel specification it is taken from). They are not Settings fields and must not become ones: radius encodes distance from the page, shadow is permitted only on a dismissible surface, and teal appears only on the focused control, the selected list row, the selected sidebar item and the primary action. A rule that puts teal on a heading, an icon row or a divider is a bug.
 
-Contrast is measured, not asserted: `python3 scripts/contrast_audit.py` checks the 34 spec pairs in both modes and exits non-zero on a failure. Run it after touching `_palette.scss`. Fix a failure by changing the token — never with a one-off override.
+- **A tuned palette is a token swap too.** It is a complete hand-set token set for one exact triple of accent, chrome and canvas (`$ph-olive` in `tokens/_scope.scss`; Olive is the first). The engine recognises the triple, sets `data-ph-tuned` and writes no inline tokens; the stylesheet block applies. It may set any token, including the three families derivation never needed (`--ph-action*`, `--ph-chrome-accent*`, `--ph-selection*`), and it must not need a rule in `components/` or `desk/` that names it. Six places move together when one is added or changed: `_palette.scss`, `_colors.scss`, `_scope.scss`, `TUNED` in `public/js/phenomenon/palette.js`, `STANDARD_PALETTES` in `install.py`, `SETS` in `scripts/contrast_audit.py`. A tuned set bypasses derivation, so the audit is its only guard.
+
+Contrast is measured, not asserted: `python3 scripts/contrast_audit.py` checks every pair in both modes, for the specification set and for each tuned palette, and exits non-zero on a failure. Run it after touching `_palette.scss`. Fix a failure by changing the token — never with a one-off override.
 
 **The mapping layer is the product.** Frappe paints its desk from CSS custom properties; re-pointing those properties themes every page at once, including ones nobody has opened and ones that ship in a future release. A component rule themes one surface until someone renames a class. Reach for `_mapping.scss` first, always.
 
@@ -83,7 +88,7 @@ Phenomenon UI Settings (Single)
   -> SCSS reads the attributes
 ```
 
-The engine writes attributes. It does not write styles (beyond one inline `--ph-primary`) and it does not touch components.
+The engine writes attributes (`data-ph`, `data-ph-density`, `data-ph-tuned`). It does not write styles (beyond the inline colour tokens of a derived palette; a tuned palette gets none) and it does not touch components.
 
 ---
 

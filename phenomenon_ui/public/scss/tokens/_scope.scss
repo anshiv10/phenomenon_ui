@@ -16,6 +16,28 @@ $ph: "html[data-ph='on']";
 // VERIFY (Session 0): confirm the attribute name and that "dark" is the value.
 $ph-dark: "html[data-ph='on'][data-theme='dark']";
 
+// Tuned palettes.
+//
+// Derivation turns three chosen colours into a readable desk, and that is the
+// right default: it cannot produce an unreadable combination. What it cannot
+// do is make the decisions a designer makes on purpose: a dark canvas that is
+// not the specification slate, status colours kept clear of the brand hues, a
+// second accent for the primary action.
+//
+// A tuned palette is a complete token set, written by hand in
+// tokens/_palette.scss, for one exact combination of accent, chrome and canvas.
+// When Settings holds exactly those three colours the engine sets
+// data-ph-tuned to the set's name and writes NO inline tokens, so these
+// selectors can win the way the old chrome attribute never could (see the
+// note below). Change any one of the three colours and the desk is back on
+// derivation.
+//
+// The dark selector carries three attributes on purpose. A tuned light block
+// (0,2,1) ties with the specification dark block (0,2,1), so in dark mode the
+// tuned dark block has to out-rank both.
+$ph-olive: "html[data-ph='on'][data-ph-tuned='olive']";
+$ph-olive-dark: "html[data-ph='on'][data-ph-tuned='olive'][data-theme='dark']";
+
 // Chrome. There is no chrome scope any more, and the reason is worth keeping.
 //
 // Until v0.5.x a "Chrome: Dark / Light" setting toggled a data-ph-chrome

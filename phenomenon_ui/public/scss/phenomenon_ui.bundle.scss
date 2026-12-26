@@ -41,8 +41,13 @@
 // 4b. Desk surfaces
 @import "desk/navbar";
 @import "desk/sidebar";
+// After navbar and sidebar: it re-points the accent inside the frame they
+// paint, and hands it back to the panels that open from it.
+@import "desk/chrome-accent";
 @import "desk/list-view";
 @import "desk/form-view";
+// Layout only, no colour. After the surfaces it adjusts.
+@import "desk/responsive";
 
 // 5. Themes
 @import "themes/dark";
