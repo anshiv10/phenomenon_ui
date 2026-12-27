@@ -67,8 +67,10 @@
 	border-radius: var(--ph-radius-sm);
 }
 
-#{$ph} .dropdown-item:hover,
-#{$ph} .dropdown-item:focus,
+// :active and .active are in the list because Bootstrap paints both a solid
+// grey and leaves the label to this theme: without them a menu item is dark
+// text on mid-grey (3.9:1) for as long as it is pressed or marked current.
+#{$ph} .dropdown-item:is(:hover, :focus, :active, .active),
 #{$ph} .awesomplete > ul > li:hover,
 #{$ph} .awesomplete > ul > li[aria-selected="true"] {
 	background-color: var(--ph-primary-soft);

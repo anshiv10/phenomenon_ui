@@ -61,14 +61,17 @@
 }
 
 // -- Read-only and disabled --------------------------------------------------
-// surface-base fill (light) / surface-chrome (dark), text-muted value, no
-// opacity change.
+// surface-base fill, text-secondary value, no opacity change.
+//
+// The value is text-secondary, not text-muted. A read-only field still holds
+// data someone has to read, and surface-base is the darkest light surface:
+// text-muted on it measured 3.98:1, text-secondary measures 5.39:1.
 #{$ph} .form-control[readonly],
 #{$ph} .form-control:disabled,
 #{$ph} .like-disabled-input {
 	background-color: var(--ph-surface-disabled);
 	border-color: transparent;
-	color: var(--ph-text-muted);
+	color: var(--ph-text-secondary);
 	box-shadow: none;
 	opacity: 1;
 	cursor: default;

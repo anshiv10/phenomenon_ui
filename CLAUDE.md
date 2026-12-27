@@ -75,7 +75,7 @@ Two consequences of this layout worth stating outright:
 
 - **A tuned palette is a token swap too.** It is a complete hand-set token set for one exact triple of accent, chrome and canvas (`$ph-olive` in `tokens/_scope.scss`; Olive is the first). The engine recognises the triple, sets `data-ph-tuned` and writes no inline tokens; the stylesheet block applies. It may set any token, including the three families derivation never needed (`--ph-action*`, `--ph-chrome-accent*`, `--ph-selection*`), and it must not need a rule in `components/` or `desk/` that names it. Six places move together when one is added or changed: `_palette.scss`, `_colors.scss`, `_scope.scss`, `TUNED` in `public/js/phenomenon/palette.js`, `STANDARD_PALETTES` in `install.py`, `SETS` in `scripts/contrast_audit.py`. A tuned set bypasses derivation, so the audit is its only guard.
 
-Contrast is measured, not asserted: `python3 scripts/contrast_audit.py` checks every pair in both modes, for the specification set and for each tuned palette, and exits non-zero on a failure. Run it after touching `_palette.scss`. Fix a failure by changing the token — never with a one-off override.
+Contrast is measured, not asserted: `python3 scripts/contrast_audit.py` checks every pair in both modes, for the specification set and for each tuned palette, and exits non-zero on a failure. Run it after touching `_palette.scss`. Fix a failure by changing the token — never with a one-off override. The tokens the engine derives from a site's own colours have the same gate: `node scripts/palette_audit.mjs` runs `derive()` on 20,120 fixed colour sets in both modes and exits non-zero on a failure. Run it after touching `palette.js`.
 
 **The mapping layer is the product.** Frappe paints its desk from CSS custom properties; re-pointing those properties themes every page at once, including ones nobody has opened and ones that ship in a future release. A component rule themes one surface until someone renames a class. Reach for `_mapping.scss` first, always.
 
@@ -129,7 +129,7 @@ Report format after any styling session:
 - [ ] Dark mode covered for every new surface
 - [ ] `Enable Phenomenon UI = 0` returns the surface to *exactly* stock — no residue
 - [ ] Works at 430 / 390 / 375 / 360px
-- [ ] Contrast meets WCAG AA: `python3 scripts/contrast_audit.py` exits 0
+- [ ] Contrast meets WCAG AA: `python3 scripts/contrast_audit.py` exits 0, and `node scripts/palette_audit.mjs` exits 0 if `palette.js` changed
 - [ ] No `!important` outside the documented exception
 - [ ] No hex outside `tokens/_palette.scss`
 - [ ] No unscoped rule

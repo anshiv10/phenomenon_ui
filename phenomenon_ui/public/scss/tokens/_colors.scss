@@ -95,7 +95,11 @@
 	// -- Derived (usage table, light column) -------------------------------
 	--ph-surface-canvas: var(--ph-surface-primary); // page canvas
 	--ph-surface-card: var(--ph-surface-raised); // card, form page, list sheet
-	--ph-surface-disabled: var(--ph-surface-base); // disabled control fill
+	// Disabled control fill, in both modes. It resolves against the mode's own
+	// surface-base, so the dark block below does not restate it. It was the
+	// chrome colour on a dark desk until v0.8.1; the chrome is whatever a site
+	// picks, so a light frame put pale boxes with pale text on a dark form.
+	--ph-surface-disabled: var(--ph-surface-base);
 	--ph-canvas-edge: var(--ph-chrome-edge); // 2px rule between chrome and field
 }
 
@@ -154,7 +158,6 @@
 	// -- Derived (usage table, dark column) --------------------------------
 	--ph-surface-canvas: var(--ph-surface-base);
 	--ph-surface-card: var(--ph-surface-primary);
-	--ph-surface-disabled: var(--ph-surface-chrome);
 	--ph-canvas-edge: var(--ph-border-subtle);
 }
 

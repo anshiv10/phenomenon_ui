@@ -14,13 +14,20 @@ Phenomenon UI implements the **Instrument Panel** design system (Direction B, to
 - **Density** (compact / comfortable / spacious) changes three tokens and nothing else. Type never shrinks: 13px is the floor.
 - **Tokens:** [`docs/design-tokens.md`](docs/design-tokens.md).
 - **No webfonts, no CDN, no telemetry.** Zero outbound requests — air-gapped installs are a normal ERPNext deployment.
-- **WCAG AA throughout**, measured rather than asserted — `python3 scripts/contrast_audit.py` measures every pair the theme renders, in light and dark, for the specification palette and for each tuned palette (100 pairs), and fails the build if any drops below the floor.
+- **WCAG AA throughout**, measured rather than asserted — `python3 scripts/contrast_audit.py` measures every pair the theme renders, in light and dark, for the specification palette and for each tuned palette (110 pairs), and fails the build if any drops below the floor. `node scripts/palette_audit.mjs` does the same for the palette engine, on 20,120 sets of picked colours.
 
 ---
 
-## Status: v0.8.0 — layout repairs at source, the desk fits a phone
+## Status: v0.8.1 — every measured pair clears the floor, on any palette
 
-v0.8.0 is a layout release. It applies to every palette and needs no setting:
+v0.8.1 is a contrast release. **Run Visual Check** now reports nothing below the floor on any screen, with every standard palette, in light and dark:
+
+- **Read-only and disabled values are readable.** They were the muted text colour on the darkest light surface, 3.98:1. They are now the secondary text colour, 5.39:1, and disabled buttons follow. On a dark desk the disabled fill no longer takes the frame's colour, which a site picks and which may be light; it is the same sunken surface in both modes.
+- **Three smaller pairs.** Column heads and help text on a dark dialog, menu or child-table heading (4.20:1) are lifted to 4.76:1; a menu item that is pressed or marked current keeps a readable label; a workflow state with the "Info" style is drawn in the theme's own blue instead of an unmapped one.
+- **Any picked colour.** The frame's text is now held to the floor on a mid-tone Chrome Colour, on the search box and on the side panel's fields, and the list's Filter and Sort buttons stay readable on a mid-tone Canvas Colour. A site on one of the standard palettes sees no change from this: all ten derive exactly the tokens they did before.
+- **The check itself measures the right things.** "Field value" was reading the navbar search box and "Placeholder" was reading the colour of typed text; both now read what their names say, and every probe prefers an element that is on screen over a hidden one from an earlier page.
+
+v0.8.0 was a layout release. It applies to every palette and needs no setting:
 
 - **Four layout defects are fixed where they were made.** A Link field's suggestion list is no longer cut off inside a child table; the form tab bar is opaque again, so fields no longer show through it while scrolling; the two dark lines at the left of a page with no side panel are gone; the filter boxes under a child table's headings no longer overlap the first row.
 - **The desk fits narrow screens.** Page titles are shown in full instead of being cut at a quarter of the screen, a crowded page header wraps instead of pushing buttons off the edge, list filters sit two to a row on a phone, the side-panel drawer is readable, long card and report-summary labels wrap, and forms no longer slide sideways.
@@ -148,16 +155,17 @@ Palettes are records, not a hard-coded list. Ten standard ones are seeded on ins
 
 `public/js/phenomenon/palette.js` does the derivation and `theme_engine.js` writes the result inline on `<html>`, above the stylesheet. Inline, because the values have to change with the mode without a round trip: a brand colour chosen against white is usually too dark to read on a dark desk, so the accent is lifted per mode until it clears 4.5:1 against that mode's page. Hue is kept; only lightness moves, and only as far as the floor requires.
 
-Every derived text colour is pushed away from its background until it clears the floor. Four guards do the work:
+Every derived text colour is pushed away from its background until it clears the floor. Five guards do the work:
 
 - Each content surface steps away from the page for its own reason, then is pushed back until body text clears 4.5:1 **on it**. The disabled fill is the darkest surface in a light ramp, so it fails first and is noticed last.
 - The accent is fitted per mode against the real page, and must also be able to carry a button label on top of itself. An accent stranded mid-tone passes the first test and fails the second.
 - The chrome selected colour is pushed away from the sidebar ink.
+- The frame's own ink is held to the floor on the frame, on its hover step (the search box and the side panel's fields are filled with it) and in its muted form. On a mid-tone frame white stops just short of the floor and black is used instead; between them the two reach 4.58:1 on any colour.
 - A canvas too close to mid-tone to host readable text at all is nudged toward the end it is already nearer, keeping its hue. This is the one case the derivation cannot fix from the outside: near the middle of the range, no choice of text colour reaches 4.5:1.
 
-**Tinted toolbar buttons.** The page-head secondary buttons and the list's filter, sort and page-size controls carry the accent as a pale wash with accent-hued text; the main action stays the only solid button in the toolbar, and the active page size is solid because it is a selected state. They use three dedicated tokens (`--ph-button-tint`, `-hover`, `-ink`) rather than the selected-row wash, because accent text on that wash fails readability for most mid-tone accents: 1,055 of 1,600 combinations when first measured. The ground is settled away from its ink before the label is fitted, and hover may never move toward the ink.
+**Tinted toolbar buttons.** The page-head secondary buttons and the list's filter, sort and page-size controls carry the accent as a pale wash with accent-hued text; the main action stays the only solid button in the toolbar, and the active page size is solid because it is a selected state. They use three dedicated tokens (`--ph-button-tint`, `-hover`, `-ink`) rather than the selected-row wash, because accent text on that wash fails readability for most mid-tone accents: 1,055 of 1,600 combinations when first measured. The ground is settled away from its ink before the label is fitted, and hover may never move toward the ink. Which side that is follows the page's own text, because the list's Filter and Sort buttons print body ink on the same ground.
 
-5,120 combinations of accent, chrome, canvas and mode pass the audit, including pure black canvases, mid-grey canvases and white on white. That is what makes "pick any colour" a safe promise rather than a marketing one.
+5,120 combinations of accent, chrome, canvas and mode pass the audit, including pure black canvases, mid-grey canvases and white on white. That is what makes "pick any colour" a safe promise rather than a marketing one. `node scripts/palette_audit.mjs` keeps it one: it derives 20,120 fixed sets of accent, chrome and canvas in both modes, measures 24 pairs on each, and exits non-zero if any is below its floor.
 
 ### Tuned palettes
 

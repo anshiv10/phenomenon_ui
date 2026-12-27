@@ -105,7 +105,7 @@
 	//   green  = settled           -> success
 	//   orange, yellow = awaiting  -> warning
 	//   red    = failed / expired  -> danger
-	//   blue   = informational     -> info
+	//   blue, light-blue = informational -> info
 	//   everything else = neutral  -> surface-secondary / text-muted
 	//
 	// The theme never invents a sixth colour to accommodate a doctype.
@@ -121,6 +121,9 @@
 	--text-on-red: var(--ph-danger);
 	--bg-blue: var(--ph-info-soft);
 	--text-on-blue: var(--ph-info);
+	// A workflow state with the "Info" style is drawn light-blue.
+	--bg-light-blue: var(--ph-info-soft);
+	--text-on-light-blue: var(--ph-info);
 	--bg-gray: var(--ph-surface-secondary);
 	--text-on-gray: var(--ph-text-muted);
 	--bg-light-gray: var(--ph-surface-secondary);

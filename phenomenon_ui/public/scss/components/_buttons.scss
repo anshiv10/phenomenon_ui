@@ -82,13 +82,15 @@
 }
 
 // Disabled: no opacity change — opacity kills tabular legibility and makes
-// a label unreadable. Colour does the job.
+// a label unreadable. Colour does the job: the flat disabled fill with no
+// border says "not available", and the label stays text-secondary so it can
+// still be read (see the read-only rule in components/_forms.scss).
 #{$ph} .btn:disabled,
 #{$ph} .btn.disabled {
 	opacity: 1;
 	background-color: var(--ph-surface-disabled);
 	border-color: transparent;
-	color: var(--ph-text-muted);
+	color: var(--ph-text-secondary);
 	box-shadow: none;
 	transform: none;
 }
@@ -158,9 +160,11 @@
 }
 
 // The refresh button carries Frappe's .text-muted, which would otherwise win
-// the label colour back to grey.
+// the label colour back to grey. Frappe sets that class with
+// `color: var(--text-muted) !important`, so a `color` here loses; re-pointing
+// the variable it reads is what actually reaches the button.
 #{$ph} .page-head .page-actions .icon-btn.text-muted {
-	color: var(--ph-button-tint-ink);
+	--text-muted: var(--ph-button-tint-ink);
 }
 
 #{$ph} .page-head .page-actions .icon-btn svg,

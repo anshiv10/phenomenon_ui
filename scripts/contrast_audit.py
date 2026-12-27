@@ -62,13 +62,22 @@ def ratio(a: str, b: str) -> float:
 
 
 # (label, foreground token, background token, floor) — spec section 04.
+#
+# Each text colour is measured on every surface it is actually drawn on, not
+# only on the page. The pairs that went wrong in the field were the ones a
+# page-only list leaves out: a read-only value on the disabled fill
+# (surface-base, the darkest light surface) and column heads and help text on
+# surface-raised (dialogs, menus, child-table headings: the lightest dark one).
 PAIRS = [
 	("text-primary / surface-primary", "text-primary", "surface-primary", 4.5),
 	("text-primary / surface-secondary", "text-primary", "surface-secondary", 4.5),
 	("text-primary / surface-base", "text-primary", "surface-base", 4.5),
 	("text-primary / primary-soft", "text-primary", "primary-soft", 4.5),
 	("text-secondary / surface-primary", "text-secondary", "surface-primary", 4.5),
+	("read-only value (text-secondary) / surface-base", "text-secondary", "surface-base", 4.5),
 	("text-muted / surface-primary", "text-muted", "surface-primary", 4.5),
+	("text-muted / surface-secondary", "text-muted", "surface-secondary", 4.5),
+	("text-muted / surface-raised", "text-muted", "surface-raised", 4.5),
 	("primary / surface-primary", "primary", "surface-primary", 4.5),
 	("primary-contrast / primary", "primary-contrast", "primary", 4.5),
 	("border-strong / surface-primary", "border-strong", "surface-primary", 3.0),
@@ -96,7 +105,6 @@ TUNED_PAIRS = [
 	("label on chrome accent", "chrome-accent-contrast", "chrome-accent", 4.5),
 	("text-primary / surface-raised", "text-primary", "surface-raised", 4.5),
 	("text-secondary / surface-raised", "text-secondary", "surface-raised", 4.5),
-	("text-muted / surface-secondary", "text-muted", "surface-secondary", 4.5),
 	("selected text / selection", "selection-ink", "selection", 4.5),
 ]
 

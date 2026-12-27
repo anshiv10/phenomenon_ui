@@ -84,7 +84,7 @@ emitted as a `--ph-*` custom property under `html[data-ph='on']`.
 
 --ph-text-primary:       #E8EDF2;
 --ph-text-secondary:     #A9B7C4;
---ph-text-muted:         #8493A1;
+--ph-text-muted:         #8E9DAB;
 --ph-text-inverse:       #0E141A;
 --ph-text-on-chrome:       #DCE3EA;
 --ph-text-on-chrome-muted: #8493A1;
@@ -133,8 +133,14 @@ These aliases carry that switch so component rules stay to one declaration:
 |---|---|---|
 | `--ph-surface-canvas` | surface-primary | surface-base |
 | `--ph-surface-card` | surface-raised | surface-primary |
-| `--ph-surface-disabled` | surface-base | surface-chrome |
+| `--ph-surface-disabled` | surface-base | surface-base |
 | `--ph-canvas-edge` | chrome-edge | border-subtle |
+
+`--ph-surface-disabled` is the same surface in both modes since v0.8.1. It was
+surface-chrome on a dark desk, which is whatever colour a site picks for its
+frame: a light frame put pale boxes on a dark form. The value on it, read-only
+or disabled, is `--ph-text-secondary`, not `--ph-text-muted`: it is data, and
+surface-base is the darkest surface of a light ramp.
 
 ## The accent's two special jobs
 
@@ -273,7 +279,8 @@ name no palette.
 
 ## Size budget
 
-`phenomenon_ui.bundle.css` is held to 60 KB (60,000 bytes). v0.8.0 is 59,940.
+`phenomenon_ui.bundle.css` is held to 60 KB (60,000 bytes). v0.8.1 is 59,962.
+`phenomenon_ui.bundle.js` is held to 8 KB (8,000 bytes). v0.8.1 is 7,344.
 
 The v0.8.0 additions cost about 7.4 KB against 6.2 KB of headroom. The
 difference was paid by rewriting ten existing selector lists with `:is()`,
@@ -286,7 +293,13 @@ specificity as before. This was checked mechanically, by expanding every
 by selector against the old one: 430 of 449 selectors carry identical
 declarations, and the other 19 are the ones this release set out to change.
 
-There are 60 bytes left. The cheapest large saving still available, should a
+v0.8.1 added 22 bytes. Its additions (the twelfth indicator colour, the two
+text-colour changes) were paid for by dropping the dark copy of
+`--ph-surface-disabled` and by folding the pressed and current states of a
+menu item into the existing hover lists with `:is()`, on the same terms as
+above.
+
+There are 38 bytes left. The cheapest large saving still available, should a
 later release need room, is the scope selector itself: `html[data-ph='on']`
 appears in every rule, and the engine only ever sets the attribute to `on` or
 removes it, so `html[data-ph]` selects the same elements at the same

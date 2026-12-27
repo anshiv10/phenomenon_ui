@@ -224,7 +224,9 @@ const CONTRAST_PROBES = [
 	["List count", ".list-count", 4.5],
 	["Status pill", ".indicator-pill", 4.5],
 	["Field label", ".control-label", 4.5],
-	["Field value", ".form-control", 4.5],
+	// `.frappe-control` keeps this to a real field. A bare `.form-control`
+	// matches the navbar search box first, which is an input on the chrome.
+	["Field value", ".frappe-control .form-control", 4.5],
 	["Disabled field value", ".like-disabled-input", 4.5],
 	["Section heading", ".section-head", 4.5],
 	["Active tab", ".form-tabs-list .nav-link.active", 4.5],
@@ -243,8 +245,27 @@ const CONTRAST_PROBES = [
 	["Grid cell", ".grid-row .grid-static-col", 4.5],
 	["Timeline text", ".timeline-content", 4.5],
 	["Modal title", ".modal-title", 4.5],
-	["Placeholder", ".form-control::placeholder", 3.0],
+	// A selector ending in ::placeholder is measured on the pseudo-element:
+	// the placeholder's own colour, not the colour of typed text.
+	["Field placeholder", ".frappe-control .form-control[placeholder]:not([placeholder=''])::placeholder", 3.0],
+	["Navbar search placeholder", ".navbar #navbar-search::placeholder", 3.0],
 ];
+
+const PLACEHOLDER = "::placeholder";
+
+// The element a person is looking at. Frappe keeps earlier screens in the
+// document, hidden, so the first match in document order is often on a page
+// that is not showing. Prefer one that is rendered; fall back to the first
+// match so a surface that exists only off-screen is still measured.
+function probe_element(selector) {
+	let all = [];
+	try {
+		all = Array.from(document.querySelectorAll(selector));
+	} catch (e) {
+		return null;
+	}
+	return all.find((el) => el.getClientRects().length > 0) || all[0] || null;
+}
 
 function parse_rgb(value) {
 	const m = String(value).match(/rgba?\(([^)]+)\)/);
@@ -294,17 +315,13 @@ function build_visual_report() {
 	L.push(rule);
 
 	CONTRAST_PROBES.forEach(([label, selector, floor]) => {
-		let el = null;
-		try {
-			el = document.querySelector(selector.replace("::placeholder", ""));
-		} catch (e) {
-			el = null;
-		}
+		const pseudo = selector.endsWith(PLACEHOLDER) ? PLACEHOLDER : null;
+		const el = probe_element(pseudo ? selector.slice(0, -PLACEHOLDER.length) : selector);
 		if (!el) {
 			L.push("  --    (not on this page)          " + label);
 			return;
 		}
-		const cs = getComputedStyle(el);
+		const cs = getComputedStyle(el, pseudo);
 		const fg = parse_rgb(cs.color);
 		if (!fg) {
 			L.push("  --    (no colour)                 " + label);

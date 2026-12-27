@@ -264,9 +264,15 @@ function deriveCanvas(out, chosen) {
  *      about to click.
  *   4. Only then fit the label: the accent's own hue, moved toward the ink
  *      only as far as it takes to clear 4.5:1 on BOTH grounds.
+ *
+ * Step 1 follows the page's own text, not the wash's lightness. The list's
+ * Filter and Sort buttons print body ink on this ground, so the ground has to
+ * sit on the far side of that ink. Judging by the wash alone turned the
+ * buttons dark on a mid-tone canvas with a dark accent, under dark body text:
+ * 1.9:1.
  */
-function buttonTint(a, soft, isDark) {
-	const inkDir = luminance(soft) > 0.4 ? BLACK : WHITE;
+function buttonTint(a, soft, isDark, rowInk) {
+	const inkDir = luminance(rowInk) < luminance(soft) ? BLACK : WHITE;
 	const away = inkDir === BLACK ? WHITE : BLACK;
 
 	let ground = soft;
@@ -342,7 +348,7 @@ export function derive(accent, chrome, canvas, isDark) {
 		// top is body ink; a toolbar button puts ACCENT-hued text on it, and on
 		// most mid-tone accents that combination was never readable. Keeping
 		// the button ground separate means fixing it cannot disturb the row.
-		Object.assign(out, buttonTint(a, soft, isDark));
+		Object.assign(out, buttonTint(a, soft, isDark, rowInk));
 
 		// The label on a solid accent button.
 		out["--ph-primary-contrast"] = toHex(
@@ -353,12 +359,29 @@ export function derive(accent, chrome, canvas, isDark) {
 	if (c) {
 		const chromeIsDark = luminance(c) < 0.35;
 
-		out["--ph-surface-chrome"] = toHex(c);
-		// Hover steps away from the ground, in whichever direction has room.
-		out["--ph-surface-chrome-hover"] = toHex(chromeIsDark ? tint(c, 0.09) : shade(c, 0.06));
-		out["--ph-chrome-edge"] = toHex(chromeIsDark ? shade(c, 0.55) : shade(c, 0.25));
+		// The floor every pair on the frame is held to, measured on the colour
+		// as it will be written: rounding to hex can cost the last hundredth.
+		const fails = (ground, ink) => contrast(toRgb(toHex(ground)), toRgb(toHex(ink))) < 4.5;
 
-		const onChrome = readableInk(c, 7, WHITE, { r: 22, g: 32, b: 43 });
+		// A mid-tone chrome can strand white ink just under the floor, where
+		// pushing it "lighter" has nowhere left to go. Black always clears it
+		// there: between them, white and black reach 4.58:1 on any colour.
+		let onChrome = readableInk(c, 7, WHITE, { r: 22, g: 32, b: 43 });
+		if (fails(c, onChrome)) onChrome = BLACK;
+
+		// Hover steps away from the ground, in whichever direction has room.
+		// The search box and the side panel's fields are filled with it and
+		// carry the same ink, so where that step would take the ink below the
+		// floor it is moved back off the ink until it does not.
+		let hover = chromeIsDark ? tint(c, 0.09) : shade(c, 0.06);
+		const offInk = luminance(onChrome) > luminance(c) ? BLACK : WHITE;
+		for (let i = 0; i < 24 && fails(hover, onChrome); i++) {
+			hover = mix(hover, offInk, 0.07);
+		}
+
+		out["--ph-surface-chrome"] = toHex(c);
+		out["--ph-surface-chrome-hover"] = toHex(hover);
+		out["--ph-chrome-edge"] = toHex(chromeIsDark ? shade(c, 0.55) : shade(c, 0.25));
 		out["--ph-text-on-chrome"] = toHex(onChrome);
 
 		// The selected item carries the accent, so the frame and the content
@@ -379,9 +402,14 @@ export function derive(accent, chrome, canvas, isDark) {
 		}
 		out["--ph-surface-chrome-selected"] = toHex(selected);
 		// Muted is the same ink pulled back toward the ground, then checked.
-		// A muted value that fails is not muted, it is invisible.
+		// A muted value that fails is not muted, it is invisible. Where the
+		// ink itself has no room to spare there is no muted step to be had,
+		// and the ink is used as it is.
 		let muted = mix(onChrome, c, 0.42);
-		for (let i = 0; i < 10 && contrast(c, muted) < 4.5; i++) muted = mix(muted, onChrome, 0.15);
+		for (let i = 0; i < 10 && (contrast(c, muted) < 4.5 || fails(c, muted)); i++) {
+			muted = mix(muted, onChrome, 0.15);
+		}
+		if (fails(c, muted)) muted = onChrome;
 		out["--ph-text-on-chrome-muted"] = toHex(muted);
 	}
 

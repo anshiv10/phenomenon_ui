@@ -598,8 +598,7 @@
 
 // Bootstrap's own menus get the same guarantee: background and label move
 // together, never one without the other.
-#{$ph} .dropdown-item:hover,
-#{$ph} .dropdown-item:focus {
+#{$ph} .dropdown-item:is(:hover, :focus, :active, .active) {
 	background-color: var(--ph-primary-soft);
 	color: var(--ph-text-primary);
 }
