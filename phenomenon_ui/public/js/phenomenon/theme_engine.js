@@ -109,8 +109,10 @@ function apply(raw) {
 	const s = normalise(raw);
 
 	if (!s.enabled) {
-		// Full rollback. Every Phenomenon rule is scoped under html[data-ph="on"],
+		// Full rollback. Every Phenomenon rule is scoped under html[data-ph],
 		// so removing this one attribute returns the desk to stock appearance.
+		// The stylesheet tests only that the attribute is present: it must be
+		// removed here, never set to another value.
 		html.removeAttribute(ROOT_FLAG);
 		html.removeAttribute(TUNED_FLAG);
 		html.removeAttribute("data-ph-density");

@@ -19,7 +19,7 @@
 //
 // SPECIFICITY
 // Frappe declares these on `:root` (0,1,0) and its dark overrides on
-// `[data-theme="dark"]` (0,1,0). `html[data-ph='on']` is (0,1,1) and wins both
+// `[data-theme="dark"]` (0,1,0). `html[data-ph]` is (0,1,1) and wins both
 // without a single !important.
 //
 // This file is mapped ONCE. Dark mode and light chrome re-declare `--ph-*` in

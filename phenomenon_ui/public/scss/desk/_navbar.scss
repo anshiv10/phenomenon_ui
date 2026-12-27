@@ -179,7 +179,7 @@
 
 	// Right-to-left sites: mirror the same arrow rather than switching to
 	// Frappe's left-arrow SVG, whose path sits partly outside its own viewBox.
-	html[dir="rtl"][data-ph="on"] .navbar #navbar-breadcrumbs a::before {
+	html[dir="rtl"][data-ph] .navbar #navbar-breadcrumbs a::before {
 		transform: scaleX(-1);
 	}
 }

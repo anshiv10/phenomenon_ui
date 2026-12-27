@@ -3,7 +3,7 @@
 Phenomenon UI · Direction B · Instrument Panel · token specification v1.
 Three blocks: light values, dark overrides, density variants. The SCSS source of
 truth is `phenomenon_ui/public/scss/tokens/_palette.scss`; every value below is
-emitted as a `--ph-*` custom property under `html[data-ph='on']`.
+emitted as a `--ph-*` custom property under `html[data-ph]`.
 
 ## Light (root)
 
@@ -65,7 +65,7 @@ emitted as a `--ph-*` custom property under `html[data-ph='on']`.
 --ph-weight-semibold: 600;
 ```
 
-## Dark overrides (`html[data-ph='on'][data-theme='dark']`)
+## Dark overrides (`html[data-ph][data-theme='dark']`)
 
 ```css
 --ph-primary:            #4FC3CE;
@@ -160,7 +160,7 @@ selected rail or a focus frame still read `--ph-primary`, and never learn that
 the value can differ by place. That is what keeps the accent's uses to the four
 the specification allows while letting two of them carry their own colour.
 
-## Tuned palette: Olive (`html[data-ph='on'][data-ph-tuned='olive']`)
+## Tuned palette: Olive (`html[data-ph][data-ph-tuned='olive']`)
 
 A complete hand-set token set for one exact combination of accent `#5b6b12`,
 chrome `#2b331a` and canvas `#fbf6ec`. The engine sets `data-ph-tuned` when
@@ -279,8 +279,8 @@ name no palette.
 
 ## Size budget
 
-`phenomenon_ui.bundle.css` is held to 60 KB (60,000 bytes). v0.8.1 is 59,962.
-`phenomenon_ui.bundle.js` is held to 8 KB (8,000 bytes). v0.8.1 is 7,344.
+`phenomenon_ui.bundle.css` is held to 60 KB (60,000 bytes). v0.8.2 is 59,105.
+`phenomenon_ui.bundle.js` is held to 8 KB (8,000 bytes). v0.8.2 is 7,344.
 
 The v0.8.0 additions cost about 7.4 KB against 6.2 KB of headroom. The
 difference was paid by rewriting ten existing selector lists with `:is()`,
@@ -299,13 +299,19 @@ text-colour changes) were paid for by dropping the dark copy of
 menu item into the existing hover lists with `:is()`, on the same terms as
 above.
 
-There are 38 bytes left. The cheapest large saving still available, should a
-later release need room, is the scope selector itself: `html[data-ph='on']`
-appears in every rule, and the engine only ever sets the attribute to `on` or
-removes it, so `html[data-ph]` selects the same elements at the same
-specificity and is three bytes shorter, about 1.6 KB across the bundle. It was
-not done here because that selector is written into the first hard rule of
-`CLAUDE.md`, and changing it is the maintainer's decision.
+v0.8.2 took the one large saving that was left: the scope selector. It was
+`html[data-ph='on']` and is `html[data-ph]`. The engine only ever sets the
+attribute to `on` or removes it, so the two select the same elements at the
+same specificity (0,1,1); the selector is in every rule and is three bytes
+shorter each time, about 1.4 KB in all. The change was checked by rewriting
+that one test in the v0.8.1 stylesheet and comparing: the result is byte for
+byte the v0.8.2 stylesheet before its new rules were added. The first hard
+rule of `CLAUDE.md` names the selector and was updated with it, and so was
+the one condition that keeps the shorter form safe: the attribute must never
+be given a second value.
+
+With the four layout repairs of v0.8.2 added, the bundle is 59,105 bytes
+(v0.8.1 was 59,962) and 895 are left.
 
 ## Light chrome (`data-ph-chrome='light'`) — the one offered deviation
 

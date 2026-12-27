@@ -20,7 +20,7 @@ Every changed file carries a level. **At least 90% of files in any release must 
 
 | Level | Meaning | Upgrade risk | Approval |
 |-------|---------|--------------|----------|
-| **L1** | CSS custom properties, SCSS scoped under `html[data-ph='on']`, the theme engine's own DOM attributes | None. Frappe never reads these. | None needed |
+| **L1** | CSS custom properties, SCSS scoped under `html[data-ph]`, the theme engine's own DOM attributes | None. Frappe never reads these. | None needed |
 | **L2** | Selector-dependent CSS targeting Frappe's own class names, hooks that only add assets | Low. A class rename degrades to unstyled, never broken. | Note it in the PR |
 | **L3** | Overriding a core template, monkey-patching JS, `override_whitelisted_methods`, `doctype_js` on core doctypes | Real. Upstream changes silently break or, worse, silently diverge. | **Ask the user first. Every time.** |
 
@@ -31,7 +31,7 @@ L3 is not forbidden. It is a decision the user makes, not one you make for them.
 ## 3. Hard rules
 
 **Never:**
-- Write a rule outside the `html[data-ph='on']` scope. One attribute must remove the entire theme.
+- Write a rule outside the `html[data-ph]` scope (`$ph` in `tokens/_scope.scss`). One attribute must remove the entire theme. The selector tests that the attribute is present, so the engine must only ever set it to `on` or remove it: never give it a second value such as `off`.
 - Use `!important`, with exactly one exception: the `prefers-reduced-motion` block in `themes/_accessibility.scss`. If a rule is losing a specificity fight, the fix is in `base/_mapping.scss`.
 - Put a hex value anywhere outside `public/scss/tokens/_palette.scss`.
 - Reference an outbound URL — no webfonts, no CDN, no analytics, no telemetry. Air-gapped installs are a normal ERPNext deployment.

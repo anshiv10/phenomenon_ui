@@ -18,9 +18,17 @@ Phenomenon UI implements the **Instrument Panel** design system (Direction B, to
 
 ---
 
-## Status: v0.8.1 — every measured pair clears the floor, on any palette
+## Status: v0.8.2 — four more layout repairs, and room to keep adding them
 
-v0.8.1 is a contrast release. **Run Visual Check** now reports nothing below the floor on any screen, with every standard palette, in light and dark:
+v0.8.2 is a layout release. It applies to every palette, needs no setting, and changes no colour:
+
+- **Report summary cards grow with their label.** Frappe fixes a card at 62px, so a label that wraps to a second line was cut in half.
+- **Titles take two lines on a phone** on lists, workspaces, dashboards and pages, as report titles already did. A form keeps its single line.
+- **Report filters on a tablet and a narrow laptop:** three to a row from 768px and four from 992px, instead of six that are too narrow to read. From 1200px nothing changes.
+- **A form with a table no longer slides sideways at exactly 768px**, where two of Frappe's own rules for the table apply at once.
+- **The scope selector is `html[data-ph]`**, three bytes shorter than `html[data-ph='on']` and exactly equivalent: the engine sets the attribute to `on` or removes it, and nothing else. That freed about 1.4 KB of the 60,000-byte stylesheet budget, which had 38 bytes left. The stylesheet is otherwise byte for byte what it was.
+
+v0.8.1 was a contrast release. **Run Visual Check** now reports nothing below the floor on any screen, with every standard palette, in light and dark:
 
 - **Read-only and disabled values are readable.** They were the muted text colour on the darkest light surface, 3.98:1. They are now the secondary text colour, 5.39:1, and disabled buttons follow. On a dark desk the disabled fill no longer takes the frame's colour, which a site picks and which may be light; it is the same sunken surface in both modes.
 - **Three smaller pairs.** Column heads and help text on a dark dialog, menu or child-table heading (4.20:1) are lifted to 4.76:1; a menu item that is pressed or marked current keeps a readable label; a workflow state with the "Info" style is drawn in the theme's own blue instead of an unmapped one.

@@ -33,6 +33,11 @@
 //                             .list-row .level-left / .level-right
 //   scss/desk/desktop.scss    .links-widget-box .link-item .link-content
 //   scss/desk/report.scss     .report-summary .summary-item .summary-label
+//                             .summary-item { height: 62px }
+//   scss/desk/mobile.scss     body[data-route^="Form"] .page-title .title-text
+//   ui/page.js                .page-form > .form-group.col-md-2 (page fields)
+//   scss/common/grid.scss     .form-grid-container .form-grid { min-width:
+//                             738px } up to 768px; clipping removed from 768px
 //   scss/desk/global.scss     .ellipsis
 //   scss/common/awesomeplete.scss  .awesomplete .visually-hidden
 //   views/reports/query_report.js  .chart-wrapper
@@ -138,10 +143,13 @@
 		max-width: 62%;
 	}
 
-	// Report names are long. Two lines at Frappe's own phone title size, the
-	// one it already uses for form titles (desk/mobile.scss), instead of one
-	// line that ends after nine characters.
-	#{$ph} body[data-route^="query-report"] .page-head .title-area .title-text {
+	// Names of reports, dashboards, lists and workspaces are long. Two lines
+	// at Frappe's own phone title size, the one it already uses for form
+	// titles (desk/mobile.scss), instead of one line that ends after nine
+	// characters. A form keeps its single line: its title is the name of one
+	// record, and the status beside it has to stay on the same row.
+	// Until v0.8.1 this covered reports only.
+	#{$ph} body:not([data-route^="Form"]) .page-head .title-area .title-text {
 		white-space: normal;
 		font-size: var(--text-lg);
 		line-height: var(--ph-leading-tight);
@@ -220,6 +228,21 @@
 	white-space: normal;
 }
 
+// A report summary card is fixed at 62px high (desk/report.scss): one line of
+// label, one of value. The rule above lets a long label wrap, and then the
+// card has to grow with it or the second line is cut in half. 62px stays as
+// the minimum, so a card with a short label is exactly as it was.
+#{$ph} .report-summary .summary-item {
+	height: auto;
+	min-height: 62px;
+}
+
+// The label is a flex child of the card and would otherwise be squeezed back
+// to one line before the card grew.
+#{$ph} .report-summary .summary-item .summary-label {
+	flex-shrink: 0;
+}
+
 // Chart text above a report. The chart library sets 10px as an SVG attribute,
 // which any stylesheet rule out-ranks; this is the theme's smallest text size.
 #{$ph} body[data-route^="query-report"] .chart-wrapper .frappe-chart text {
@@ -240,4 +263,40 @@
 // widens the page.
 #{$ph} .awesomplete > .visually-hidden {
 	inset-inline-start: 0;
+}
+
+// At exactly 768px, a tablet held upright, both of Frappe's child-table rules
+// apply at once (common/grid.scss). The phone rule (`max-width: 768px`) gives
+// the table a minimum width of 738px so that it can scroll inside its
+// container; the desktop rule (`min-width: 768px`) removes the container's
+// clipping. A 738px table in a narrower form with nothing to clip it slid the
+// whole form sideways by six pixels. One pixel wider or narrower and only one
+// of the two applies, which is why this is written for that width alone.
+@media screen and (width: 768px) {
+	#{$ph} .form-grid-container .form-grid {
+		min-width: 0;
+	}
+}
+
+// ===========================================================================
+// 6. Report filters on a tablet and a narrow laptop
+// ===========================================================================
+// A report's filters are Bootstrap `col-md-2` columns (ui/page.js): six to a
+// row from 768px up, however little room six leave each one. On a tablet
+// that is about 115px a filter, too narrow to read "Payment Mode" or a chosen
+// date range. Three to a row up to 991px and four up to 1199px. From 1200px
+// the six-column row has the room it was designed for and is left alone, and
+// below 768px Bootstrap already stacks them.
+@media screen and (min-width: 768px) and (max-width: 991.98px) {
+	#{$ph} body[data-route^="query-report"] .page-form > .form-group.col-md-2 {
+		flex: 0 0 33.333%;
+		max-width: 33.333%;
+	}
+}
+
+@media screen and (min-width: 992px) and (max-width: 1199.98px) {
+	#{$ph} body[data-route^="query-report"] .page-form > .form-group.col-md-2 {
+		flex: 0 0 25%;
+		max-width: 25%;
+	}
 }

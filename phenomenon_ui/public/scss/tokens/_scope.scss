@@ -8,13 +8,23 @@
 //
 // Never write a rule outside these scopes. Never use !important — if a rule is
 // losing a specificity fight, the fix belongs in base/_mapping.scss.
+//
+// The selector tests that the attribute is there, not what it says. The
+// engine does exactly two things with it (theme_engine.js): sets it to "on"
+// when the theme is enabled and removes it when it is not. There is no other
+// value, so `html[data-ph]` and `html[data-ph='on']` select the same elements
+// at the same specificity (0,1,1), and a site's own CSS written against
+// either form ranks exactly as it did. Until v0.8.1 the longer form was used;
+// it appears in every rule, and the three bytes it carried each time were
+// 1.6 KB of the bundle's size budget. If the engine is ever given a second
+// value for the attribute, this selector has to name the value again.
 
-$ph: "html[data-ph='on']";
+$ph: "html[data-ph]";
 
 // Dark mode. Frappe toggles data-theme on <html>, so the two attributes sit on
 // the same element and combine without a descendant selector.
 // VERIFY (Session 0): confirm the attribute name and that "dark" is the value.
-$ph-dark: "html[data-ph='on'][data-theme='dark']";
+$ph-dark: "html[data-ph][data-theme='dark']";
 
 // Tuned palettes.
 //
@@ -35,8 +45,8 @@ $ph-dark: "html[data-ph='on'][data-theme='dark']";
 // The dark selector carries three attributes on purpose. A tuned light block
 // (0,2,1) ties with the specification dark block (0,2,1), so in dark mode the
 // tuned dark block has to out-rank both.
-$ph-olive: "html[data-ph='on'][data-ph-tuned='olive']";
-$ph-olive-dark: "html[data-ph='on'][data-ph-tuned='olive'][data-theme='dark']";
+$ph-olive: "html[data-ph][data-ph-tuned='olive']";
+$ph-olive-dark: "html[data-ph][data-ph-tuned='olive'][data-theme='dark']";
 
 // Chrome. There is no chrome scope any more, and the reason is worth keeping.
 //
