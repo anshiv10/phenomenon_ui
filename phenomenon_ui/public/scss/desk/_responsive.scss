@@ -300,3 +300,61 @@
 		max-width: 25%;
 	}
 }
+
+/* ---------------------------------------------------------------------------
+   v0.8.3: layout only, every palette. No colour changes.
+   --------------------------------------------------------------------------- */
+
+/* User profile chart: the last date was printed on top of the one before it. */
+html[data-ph] .performance-line-chart .x.axis > g:nth-last-child(-n + 4):not(:last-child) text {
+  display: none;
+}
+
+/* User profile, tablets: the year of activity slides inside its card. */
+html[data-ph] .performance-heatmap {
+  overflow-x: auto;
+}
+
+/* Charts on workspaces and on the user profile: 11 px text, not 10 px. */
+html[data-ph] :is(.dashboard-widget-box, .chart-column-container) .frappe-chart text {
+  font-size: 11px;
+}
+
+@media screen and (max-width: 767.98px) {
+  /* Forms: the buttons above the activity list wrap; the form no longer slides. */
+  html[data-ph] .new-timeline .action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* The page header grows with a title of three lines. */
+  html[data-ph] .page-head .page-head-content {
+    height: auto;
+    min-height: 60px;
+    padding-block: 6px;
+  }
+
+  /* Workspace charts: the last month was printed on top of the one before it. */
+  html[data-ph] .dashboard-widget-box .x.axis > g:nth-last-child(-n + 3):not(:last-child) text {
+    display: none;
+  }
+
+  /* Tables in forms: Download and Upload go below Add Row when there is no room. */
+  html[data-ph] :is(.form-grid-container, .grid-footer) .flex.justify-between {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+}
+
+/* Very narrow phones: page titles and the list count fit. */
+@media screen and (max-width: 359.98px) {
+  html[data-ph] body:not([data-route^="Form"]) .page-head .title-area .title-text {
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+  html[data-ph] .list-count {
+    font-size: 11.5px;
+    letter-spacing: 0;
+  }
+}
